@@ -1,0 +1,79 @@
+{
+ "source": "github.com/electronicarts/IRIS, test/Iris.Tests/data",
+ "videos": 9,
+ "agree": 9,
+ "rows": [
+  {
+   "name": "2Hz_5s",
+   "irisMostChanges": 5,
+   "ourMostChanges": 5,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "2Hz_6s",
+   "irisMostChanges": 5,
+   "ourMostChanges": 5,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "3Hz_6s",
+   "irisMostChanges": 7,
+   "ourMostChanges": 7,
+   "irisPasses": false,
+   "wePass": false,
+   "afterRepair": true
+  },
+  {
+   "name": "GradualRedIncrease",
+   "irisMostChanges": 2,
+   "ourMostChanges": 0,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "extendedFLONG",
+   "irisMostChanges": 3,
+   "ourMostChanges": 3,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "flashStripes",
+   "irisMostChanges": 25,
+   "ourMostChanges": 25,
+   "irisPasses": false,
+   "wePass": false,
+   "afterRepair": true
+  },
+  {
+   "name": "gradRed2",
+   "irisMostChanges": 1,
+   "ourMostChanges": 0,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "gray",
+   "irisMostChanges": 0,
+   "ourMostChanges": 0,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  },
+  {
+   "name": "intermitentEF",
+   "irisMostChanges": 3,
+   "ourMostChanges": 3,
+   "irisPasses": true,
+   "wePass": true,
+   "afterRepair": true
+  }
+ ]
+}

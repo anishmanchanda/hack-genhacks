@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"start":"sh run.sh","test":"node --test test"}}

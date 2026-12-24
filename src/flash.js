@@ -1,0 +1,156 @@
+// Finds flashing that breaks the WCAG 2.2 "three flashes" limit, and plans the smallest calming that fixes it.
+// Works on a small grid of colours per frame, so the picture itself is never needed here.
+// clip = { cols, rows, winCols, winRows, times: [seconds], frames: [Uint8Array of cols * rows * 3 sRGB bytes] }
+
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 })
+export const toLinear = v => LINEAR[v]
+const BYTES = Uint8Array.from({ length: 4097 }, (_, i) => { const c = i / 4096; return Math.round(255 * (c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055)) })
+export const toByte = x => BYTES[x <= 0 ? 0 : x >= 1 ? 4096 : x * 4096 + .5 | 0]
+
+const STEP = .1, DARK = .8, RED = .8, CHROMA = .2, AREA = .25, MAX_CHANGES = 6 // three flashes are six changes
+const TOGETHER = .07 // seconds: cells that change within this time count as one flash
+const PURE_RED = [.4507, .5229], GREY = [.1978, .4683] // CIE 1976 u'v'
+
+// The picture is judged as if it filled a 1024 x 768 screen, where a 10 degree field is 341 x 256.
+export function grid(width, height, cell = 8) {
+  const s = Math.min(1024 / width, 768 / height), w = width * s, h = height * s
+  const cols = Math.max(1, Math.round(w / cell)), rows = Math.max(1, Math.round(h / cell))
+  return { cols, rows, winCols: 341 / w * cols, winRows: 256 / h * rows }
+}
+
+// One change detector per cell and kind. A change counts once it has moved far enough from the last peak or valley.
+function detector(n) {
+  const lo = new Float32Array(n).fill(9), hi = new Float32Array(n).fill(-9), dir = new Int8Array(n)
+  return (i, x) => {
+    if (x < lo[i]) lo[i] = x
+    if (x > hi[i]) hi[i] = x
+    // the darker state of the pair must be below 0.8
+    if (dir[i] <= 0 && x - lo[i] >= STEP - 1e-6 && lo[i] < DARK) { dir[i] = 1; hi[i] = x; return 1 }
+    if (dir[i] >= 0 && hi[i] - x >= STEP - 1e-6 && x < DARK) { dir[i] = -1; lo[i] = x; return -1 }
+    return 0
+  }
+}
+// Red: a change to or from a saturated red that also moves more than 0.2 in the u'v' colour diagram.
+function redDetector(n) {
+  const u0 = new Float32Array(n), v0 = new Float32Array(n), d0 = new Float32Array(n).fill(-1), dir = new Int8Array(n)
+  return (i, r, g, b) => {
+    const sum = r + g + b, red = sum > .002 && r / sum >= RED
+    let u = GREY[0], v = GREY[1]
+    if (sum > .002) {
+      const X = .4124 * r + .3576 * g + .1805 * b, Y = .2126 * r + .7152 * g + .0722 * b, Z = .0193 * r + .1192 * g + .9505 * b, q = X + 15 * Y + 3 * Z
+      u = 4 * X / q; v = 9 * Y / q
+    }
+    const d = Math.hypot(u - PURE_RED[0], v - PURE_RED[1]), far = d0[i] >= 0 && Math.hypot(u - u0[i], v - v0[i]) > CHROMA
+    const keep = () => { u0[i] = u; v0[i] = v; d0[i] = d }
+    if (dir[i] <= 0) { // waiting for red; remember the least red state so far
+      if (far && red) { dir[i] = 1; keep(); return 1 }
+      if (!dir[i] && red) { dir[i] = 1; keep(); return 0 }
+      if (d > d0[i]) keep()
+    } else { // in red; remember the reddest state so far
+      if (far) { dir[i] = -1; keep(); return -1 }
+      if (d < d0[i]) keep()
+    }
+    return 0
+  }
+}
+
+// Reads a clip frame by frame. `frameAt` lets a repair be tried without storing its pictures.
+export function check(clip, frameAt = i => clip.frames[i]) {
+  const { cols, rows, times } = clip, n = cols * rows
+  const ww = Math.min(cols, Math.max(1, Math.round(clip.winCols))), wh = Math.min(rows, Math.max(1, Math.round(clip.winRows)))
+  const need = AREA * clip.winCols * clip.winRows - 1e-6
+  const steps = (size, win) => { const out = []; for (let i = 0; i < size - win; i += 2) out.push(i); return [...out, size - win] }
+  const xs = steps(cols, ww), ys = steps(rows, wh), W = xs.length * ys.length
+  const kinds = [['light', detector(n)], ['red', redDetector(n)]].map(([kind, detect]) => ({
+    kind, detect, up: new Float64Array(n).fill(-9), down: new Float64Array(n).fill(-9), dir: new Int8Array(W), log: Array.from({ length: W }, () => []), counts: new Uint8Array(W * times.length)
+  }))
+  const sum = new Int32Array((cols + 1) * (rows + 1)), hits = [], worst = new Uint8Array(times.length)
+  for (let f = 0; f < times.length; f++) {
+    const t = times[f], px = frameAt(f)
+    for (const k of kinds) {
+      const light = k.kind === 'light'
+      for (let i = 0, j = 0; i < n; i++, j += 3) {
+        const r = LINEAR[px[j]], g = LINEAR[px[j + 1]], b = LINEAR[px[j + 2]]
+        const c = light ? k.detect(i, .2126 * r + .7152 * g + .0722 * b) : k.detect(i, r, g, b)
+        if (c > 0) { k.up[i] = t; k.down[i] = -9 } else if (c < 0) { k.down[i] = t; k.up[i] = -9 }
+      }
+      for (const way of [1, -1]) {
+        const last = way > 0 ? k.up : k.down
+        for (let y = 0, i = 0; y < rows; y++) for (let x = 0, line = 0; x < cols; x++, i++) {
+          if (t - last[i] < TOGETHER) line++
+          sum[(y + 1) * (cols + 1) + x + 1] = sum[y * (cols + 1) + x + 1] + line
+        }
+        for (let a = 0, w = 0; a < ys.length; a++) for (let b = 0; b < xs.length; b++, w++) {
+          if (k.dir[w] === way) continue
+          const x = xs[b], y = ys[a], q = (cx, cy) => sum[cy * (cols + 1) + cx]
+          if (q(x + ww, y + wh) - q(x, y + wh) - q(x + ww, y) + q(x, y) >= need) { k.dir[w] = way; k.log[w].push(t) }
+        }
+      }
+      for (let w = 0; w < W; w++) {
+        const log = k.log[w]
+        while (log.length && t - log[0] >= 1 - 1e-6) log.shift()
+        k.counts[w * times.length + f] = log.length
+        if (log.length > worst[f]) worst[f] = log.length
+        if (log.length > MAX_CHANGES) hits.push({ f, w, t, from: log[0], kind: k.kind, x: xs[w % xs.length], y: ys[w / xs.length | 0] })
+      }
+    }
+  }
+  return { safe: !hits.length, hits, changes: worst, counts: { light: kinds[0].counts, red: kinds[1].counts }, ww, wh }
+}
+
+// Failing moments joined into spans, for the timeline and the still picture.
+export function spans(report, clip) {
+  const out = []
+  for (const h of report.hits) {
+    const s = out.at(-1), box = [h.x, h.y, h.x + report.ww, h.y + report.wh]
+    if (s && h.from <= s.to + .25) { s.to = Math.max(s.to, h.t); s.from = Math.min(s.from, h.from); s.red ||= h.kind === 'red'; s.light ||= h.kind === 'light'; s.box = s.box.map((v, i) => i < 2 ? Math.min(v, box[i]) : Math.max(v, box[i])) }
+    else out.push({ from: h.from, to: h.t, light: h.kind === 'light', red: h.kind === 'red', box })
+  }
+  return out.map(s => ({ ...s, box: [s.box[0] / clip.cols, s.box[1] / clip.rows, s.box[2] / clip.cols, s.box[3] / clip.rows] }))
+}
+
+// Calming mixes each spot with its own recent average. keep = 1 leaves it alone, 0 shows only the average.
+const TAU = 1 // seconds; slow enough that the average itself cannot flicker past the limit
+export function calmer(size) { // size: number of colour values per frame
+  const avg = new Float32Array(size); let last = null
+  return (px, t, keepAt, out) => {
+    const a = last === null ? 1 : 1 - Math.exp(-Math.max(0, t - last) / TAU); last = t
+    for (let i = 0; i < size; i++) {
+      const x = LINEAR[px[i]], m = avg[i] += a * (x - avg[i]), k = keepAt(i)
+      out[i] = k >= 1 ? px[i] : toByte(m + k * (x - m))
+    }
+    return out
+  }
+}
+
+// Finds how strongly to calm each cell at each moment. Around every failure, take the whole run of busy flicker
+// (over two flashes a second) in that window, halve what is kept there, and check again.
+const BUSY = 4
+export function plan(clip, onRound = () => {}) {
+  const { cols, rows, times } = clip, n = cols * rows, F = times.length
+  const keep = times.map(() => null), first = check(clip) // null: this frame is untouched
+  let report = first, rounds = 0
+  while (!report.safe && rounds < 16) {
+    const touched = new Map(), done = new Map() // frame -> cells to calm this round; window -> last frame handled
+    for (const h of report.hits) {
+      const key = h.kind + h.w, counts = report.counts[h.kind], at = h.w * F
+      if (done.get(key) >= h.f) continue
+      let a = h.f, b = h.f
+      while (a > 0 && counts[at + a - 1] >= BUSY) a--
+      while (b < F - 1 && counts[at + b + 1] >= BUSY) b++
+      const start = Math.min(h.from, times[a] - 1) // include the changes already counted when the run began
+      while (a > 0 && times[a - 1] >= start) a--
+      done.set(key, b)
+      for (let f = a; f <= b; f++) (touched.get(f) || touched.set(f, new Set()).get(f)).add(h.y * cols + h.x)
+    }
+    for (const [f, corners] of touched) {
+      const mark = new Uint8Array(n), k = keep[f] ||= new Float32Array(n).fill(1)
+      for (const c of corners) for (let y = 0; y < report.wh; y++) mark.fill(1, c + y * cols, c + y * cols + report.ww)
+      for (let i = 0; i < n; i++) if (mark[i]) k[i] = k[i] < .04 ? 0 : k[i] / 2
+    }
+    rounds++; onRound(rounds)
+    const calm = calmer(n * 3), out = new Uint8Array(n * 3)
+    report = check(clip, f => { const k = keep[f]; return calm(clip.frames[f], times[f], k ? i => k[i / 3 | 0] : () => 1, out) })
+  }
+  return { before: first, after: report, keep, rounds }
+}

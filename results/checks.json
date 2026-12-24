@@ -1,0 +1,276 @@
+{
+ "clips": 29,
+ "right": 29,
+ "failing": 15,
+ "repaired": 15,
+ "random": {
+  "clips": 300,
+  "failing": 241,
+  "repaired": 241,
+  "notRepaired": [],
+  "mostRounds": 6
+ },
+ "rows": [
+  {
+   "name": "still picture",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "slow fade up and down",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "one cut from black to white",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "full screen strobe, 10 a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 3.3
+  },
+  {
+   "name": "full screen strobe, 15 a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 1.7
+  },
+  {
+   "name": "full screen strobe, 5 a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "full screen strobe, just over 3 a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 5,
+   "unchangedPercent": 4.2
+  },
+  {
+   "name": "2 flashes a second",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "3 flashes, then steady",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "4 flashes, then steady",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 3,
+   "unchangedPercent": 38.3
+  },
+  {
+   "name": "brightness step just under 10%",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "brightness step just over 10%",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "darker state just under 80%",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "darker state just over 80%",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "area just under a quarter of the field",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "area just over a quarter of the field",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 95.5
+  },
+  {
+   "name": "large area in one corner",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 91.4
+  },
+  {
+   "name": "two small lights far apart",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "two lights close together, adding up",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 95.7
+  },
+  {
+   "name": "red against grey of the same brightness",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "red against teal",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "red against grey, 2 a second",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "green against grey of the same brightness",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "small red light",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "two flashes in each of two far seconds",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "strobe hidden in the last second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 80.7
+  },
+  {
+   "name": "strobe at 60 frames a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 2.5
+  },
+  {
+   "name": "strobe at 12 frames a second",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 4,
+   "unchangedPercent": 4.2
+  },
+  {
+   "name": "slowly moving bright bar",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  }
+ ]
+}
