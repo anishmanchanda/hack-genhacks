@@ -28,3 +28,7 @@ test('odd shapes and very short clips', () => {
 test('calming with nothing to do returns the same bytes', () => {
   const px = Uint8Array.from({ length: 768 }, (_, i) => i % 256); assert.deepEqual(calmer(256)(px, 0, null, new Uint8Array(768)), px)
 })
+test('warns about slow flashing only when it lasts', () => {
+  const slow = s => check(clip(t => t < s && t * 2 % 1 < .5 ? [255, 255, 255] : [0, 0, 0], 8))
+  assert.ok(slow(8).safe && slow(8).long); assert.ok(!slow(3).long)
+})

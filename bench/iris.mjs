@@ -18,8 +18,11 @@ if (process.argv[1]?.endsWith('iris.mjs')) {
     const name = csv.replace('_RELATIVE.csv', ''), [head, ...body] = readFileSync(join(dir, csv), 'utf8').trim().split(/\r?\n/).map(l => l.split(','))
     const most = k => Math.max(...body.map(r => parseInt(r[head.indexOf(k)]) || 0))
     const clip = load(join(dir, name + '.mp4')), p = plan(clip), iris = Math.max(most('LuminanceTransitions'), most('RedTransitions'))
-    rows.push({ name, irisMostChanges: iris, ourMostChanges: Math.max(...p.before.changes), irisPasses: iris <= 6, wePass: p.before.safe, afterRepair: p.after.safe })
+    // IRIS's own verdict per frame. 0 pass, 1 warning, 2 long slow flashing, 3 flash failure. Older files have one column where 2 is flash failure.
+    const old = head.includes('FlashFailedFrames'), codes = new Set(body.flatMap(r => ['FlashLuminanceFailedFrame', 'FlashRedFailedFrame', 'FlashFailedFrames'].map(k => +r[head.indexOf(k)] || 0)))
+    rows.push({ name, irisMostChanges: iris, ourMostChanges: Math.max(...p.before.changes), irisFlashFail: codes.has(old ? 2 : 3), ourFlashFail: !p.before.safe,
+      irisLongFlashing: old ? 'not recorded' : codes.has(2), ourLongFlashing: p.before.long, repairedCopyPasses: p.after.safe })
   }
-  writeFileSync('results/iris.json', JSON.stringify({ source: 'github.com/electronicarts/IRIS, test/Iris.Tests/data', videos: rows.length, agree: rows.filter(r => r.irisPasses === r.wePass).length, rows }, null, 1) + '\n')
+  writeFileSync('results/iris.json', JSON.stringify({ source: 'github.com/electronicarts/IRIS, test/Iris.Tests/data', videos: rows.length, agreeOnFlashes: rows.filter(r => r.irisFlashFail === r.ourFlashFail).length, longFlashingCompared: rows.filter(r => r.irisLongFlashing !== 'not recorded').length, agreeOnLongFlashing: rows.filter(r => r.irisLongFlashing === r.ourLongFlashing).length, rows }, null, 1) + '\n')
   console.table(rows)
 }

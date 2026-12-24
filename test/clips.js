@@ -19,6 +19,11 @@ const field = [341 / 1024, 256 / 576] // the 10 degree field as a share of a 16:
 const part = share => { const s = Math.sqrt(share); return [field[0] * s, field[1] * s] }
 const box = (share, a, b, hz = 5) => (t, x, y) => inside(x, y, ...part(share)) && on(t, hz) ? b : a
 const BLACK = [0, 0, 0], WHITE = [255, 255, 255], RED = [255, 0, 0], TEAL = [0, 131, 131]
+// Colours of brightness 0.2126, given as shares of linear red, green and blue
+const lin = (r, g, b) => { const k = .2126 / (.2126 * r + .7152 * g + .0722 * b); return [r, g, b].map(v => toByte(v * k)) }
+const uv = ([r, g, b]) => { const X = .4124 * r + .3576 * g + .1805 * b, Y = .2126 * r + .7152 * g + .0722 * b, Z = .0193 * r + .1192 * g + .9505 * b, d = X + 15 * Y + 3 * Z; return [4 * X / d, 9 * Y / d] }
+// red mixed with grey until it is `far` from pure red in the CIE 1976 diagram
+const redMix = far => { const [u, v] = uv([1, 0, 0]); let s = 1; for (; s > 1 / 3; s -= .0005) { const c = [s, (1 - s) / 2, (1 - s) / 2], [a, b] = uv(c); if (Math.hypot(a - u, b - v) >= far) return lin(...c) } }
 export const cases = [
   ['still picture', true, () => grey(.5)],
   ['slow fade up and down', true, t => grey(.5 + .4 * Math.sin(t * 3))],
@@ -41,6 +46,12 @@ export const cases = [
   ['two lights close together, adding up', false, (t, x, y) => (inside(x, y, .12, .2, .4, .5) || inside(x, y, .12, .2, .56, .5)) && on(t, 5) ? WHITE : BLACK],
   ['red against grey of the same brightness', false, flash(grey(.2126), RED, 5)],
   ['red against teal', false, flash(TEAL, RED, 5)],
+  ['strong red share just over 80%', false, flash(lin(0, .5, .5), lin(.81, .095, .095), 5)],
+  ['strong red share just under 80%', true, flash(lin(0, .5, .5), lin(.79, .105, .105), 5)],
+  ['red moving just over 0.2 in colour', false, flash(redMix(.21), RED, 5)],
+  ['red moving just under 0.2 in colour', true, flash(redMix(.19), RED, 5)],
+  ['smooth flicker over a varied picture', false, (t, x, y) => grey(.1 + .5 * Math.abs(Math.sin(x * 9) * Math.cos(y * 7)) + .15 * (1 + Math.sin(t * 2 * Math.PI * 6)))],
+  ['gentle smooth flicker over a varied picture', true, (t, x, y) => grey(.1 + .5 * Math.abs(Math.sin(x * 9) * Math.cos(y * 7)) + .04 * (1 + Math.sin(t * 2 * Math.PI * 6)))],
   ['red against grey, 2 a second', true, flash(grey(.2126), RED, 2)],
   ['green against grey of the same brightness', true, flash(grey(.3), [0, 165, 0], 5)],
   ['small red light', true, box(.2, grey(.2126), RED)],

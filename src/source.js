@@ -51,32 +51,6 @@ function wait(video,event,signal,action){
     try{ action() }catch{fail()}
   })
 }
-async function rate(v,signal){
-  // Reading too few frames could hide a strobe, so use the shortest gap seen, and the highest rate when unsure.
-  if(!v.requestVideoFrameCallback) return 60
-  const stamps=[]
-  await new Promise(resolve=>{
-    let id
-    const timer=setTimeout(stop,750)
-    function stop(){
-      clearTimeout(timer)
-      v.cancelVideoFrameCallback(id)
-      signal.removeEventListener('abort',stop)
-      v.pause()
-      resolve()
-    }
-    function sample(_,frame){
-      stamps.push(frame.mediaTime)
-      if(stamps.length>=10)stop()
-      else id=v.requestVideoFrameCallback(sample)
-    }
-    signal.addEventListener('abort',stop)
-    id=v.requestVideoFrameCallback(sample)
-    v.play().catch(stop)
-  })
-  const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).filter(x=>x>.001)
-  return gaps.length<3?60:Math.min(60,Math.max(10,Math.round(1/Math.min(...gaps))))
-}
 async function videoSource(file,signal,verify){
   const v=document.createElement('video')
   v.muted=true
@@ -92,8 +66,8 @@ async function videoSource(file,signal,verify){
   await wait(v,'loadedmetadata',signal,()=>v.src=url)
   const seek=t=>wait(v,'seeked',signal,()=>v.currentTime=t)
   if(v.duration===Infinity){ await seek(1e9); await seek(0) }
-  const fps=await rate(v,signal)
-  signal.throwIfAborted()
+  // Always 60 frames a second. Guessing a lower rate could skip frames and hide a strobe.
+  const fps=60
   const source=timed(file.name,v.videoWidth,v.videoHeight,v.duration,fps,async(ctx,t)=>{
     await seek(Math.min(t+.5/fps,v.duration-.000001))
     ctx.drawImage(v,0,0)

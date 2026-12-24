@@ -36,12 +36,12 @@
 <footer>
 <section><h2>How it works</h2>
 <p>The page reads your clip one frame at a time, off screen. You only ever see still pictures of the original.</p>
-<p>It follows the flash limit in the web accessibility standard, WCAG 2.2 <a href="#s1">[1]</a>. A clip fails if a large enough area flashes more than three times in any one second. A flash is a jump in brightness of 10% or more and back again, or a jump to strong red and back.</p>
+<p>It follows the flash limit in the web accessibility standard, WCAG 2.2 <a href="#s1">[1]</a>. A clip fails if a large enough area flashes more than three times in any one second. A flash is a jump in brightness of 10% or more and back again, or a jump to strong red and back. The page also warns about slower flashing that goes on for a long time, which stricter tests don't allow.</p>
 <p>To make a calmer copy, it mixes the flickering parts with their own recent average, only as strongly as needed. Then it records the copy, opens the finished file and checks it again.</p></section>
 <section><h2>How we tested it</h2>
-<ul><li>We built 29 clips just either side of each limit. The checker was right on all of them.</li>
-<li>Of 300 random clips, 241 failed. After repair, all 241 passed.</li>
-<li>We compared it with nine test videos from IRIS, the checker made by the games company EA <a href="#s2">[2]</a>. The verdict matched on all nine.</li></ul></section>
+<ul><li>We built 35 clips, many of them just either side of a limit. The checker was right on all of them.</li>
+<li>Of 300 random clips, 241 failed. After repair, all 241 passed the same check.</li>
+<li>We ran it on nine test videos from IRIS, the checker made by the games company EA <a href="#s2">[2]</a>. We agreed with its published answers on the three-flashes rule every time. Only two of the nine break that rule.</li></ul></section>
 <section><h2>What it can't promise</h2>
 <ul><li><strong>It isn't a medical device.</strong> A clip can pass and still trigger a seizure in someone.</li>
 <li><strong>It doesn't check patterns.</strong> Bold stripes and moving patterns can also trigger seizures <a href="#s3">[3]</a>.</li>

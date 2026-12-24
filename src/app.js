@@ -163,7 +163,7 @@ async function open(input){
     $('verdict').className=safe?'':'warn'
     $('verdict').textContent=safe?(src.truncated?'✓ The first 30 seconds pass.':'✓ This clip passes.'):"⚠︎ Don't play this clip."
     $('summary').textContent=(peak(result)?'It flashes up to '+peak(result)+(peak(result)===1?' time':' times')+' in one second':'We found no flashing large enough to count')+(spans.some(s=>s.red)?', including red flashes':'')+
-      (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+' Passing is not a guarantee: patterns are not checked.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
+      (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+(result.long?' But it flashes slowly for a long time, which stricter tests do not allow. Be careful.':'')+' Passing is not a guarantee: patterns are not checked.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
     $('result').hidden=false
     $('make').hidden=safe
     chart(src,result)
@@ -207,7 +207,7 @@ $('make').onclick=async()=>{
       return
     }
     $('outcome').className=''
-    $('outcome').textContent='✓ The calmer copy passes the same check.'
+    $('outcome').textContent='✓ The calmer copy passes the same check.'+(state.copy.long?' It still flashes slowly for a long time, so be careful.':'')
     const video=document.createElement('video'),link=document.createElement('a')
     const url=URL.createObjectURL(file)
     signal.addEventListener('abort',()=>{

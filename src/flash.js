@@ -8,6 +8,7 @@ const BYTES = Uint8Array.from({ length: 4097 }, (_, i) => { const c = i / 4096; 
 export const toByte = x => BYTES[x <= 0 ? 0 : x >= 1 ? 4096 : x * 4096 + .5 | 0]
 
 const STEP = .1, DARK = .8, RED = .8, CHROMA = .2, AREA = .25, MAX_CHANGES = 6 // three flashes are six changes
+const BUSY = 4 // changes a second: two flashes
 const TOGETHER = .07 // seconds: cells that change within this time count as one flash
 const PURE_RED = [.4507, .5229], GREY = [.1978, .4683] // CIE 1976 u'v'
 
@@ -95,7 +96,19 @@ export function check(clip, frameAt = i => clip.frames[i]) {
       }
     }
   }
-  return { safe: !hits.length, hits, changes: worst, counts: { light: kinds[0].counts, red: kinds[1].counts }, ww, wh }
+  return { safe: !hits.length, long: lasting(kinds, times, W), hits, changes: worst, counts: { light: kinds[0].counts, red: kinds[1].counts }, ww, wh }
+}
+
+// Slower flashing that goes on: more than 4 of any 5 seconds with at least two flashes a second in one place.
+// WCAG allows it, but stricter tests such as EA's IRIS do not, so the page warns about it.
+function lasting(kinds, times, W) {
+  const F = times.length
+  for (const { counts } of kinds) for (let w = 0; w < W; w++) for (let f = 1, start = 1, busy = 0; f < F; f++) {
+    if (counts[w * F + f] >= BUSY) busy += times[f] - times[f - 1]
+    while (times[f] - times[start - 1] > 5 + 1e-6) { if (counts[w * F + start] >= BUSY) busy -= times[start] - times[start - 1]; start++ }
+    if (busy >= 4 - 1e-6) return true
+  }
+  return false
 }
 
 // Failing moments joined into spans, for the timeline and the still picture.
@@ -140,7 +153,6 @@ export function calmer(pixels) {
 
 // Finds how strongly to calm each cell at each moment. Around every failure, take the whole run of busy flicker
 // (over two flashes a second) in that window, halve what is kept there, and check again.
-const BUSY = 4
 export function plan(clip, onRound = () => {}) {
   const { cols, rows, times } = clip, n = cols * rows, F = times.length
   const keep = times.map(() => null), first = check(clip) // null: this frame is untouched

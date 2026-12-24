@@ -18,10 +18,10 @@ Healthcare & Environmental
 Around 3% of people with epilepsy have photosensitive epilepsy, where flashing lights can trigger a seizure. Clips online often play by themselves. If a friend sends you one, how do you check it's safe without looking at it?
 
 ## What it does
-Safe to Play opens a video or GIF and never plays it. It tells you whether the clip breaks the WCAG 2.2 flash limit, and shows when and where on a still picture. If it fails, the page can make a calmer copy and check the finished file again. You only get the copy if it passes. Nothing is uploaded.
+Safe to Play opens a video or GIF and never plays it. It tells you whether the clip breaks the WCAG 2.2 flash limit, and shows when and where on a still picture. It also warns about slower flashing that goes on for a long time. If it fails, the page can make a calmer copy and check the finished file again. You only get the copy if it passes. Nothing is uploaded.
 
 ## How we built it
-The page is plain JavaScript with no packages. It steps through the clip off screen and shrinks each frame to a small grid of colours. A web worker counts changes in brightness and strong red across every position of the field of view described in WCAG. To repair a clip, it mixes flickering areas with their own recent average, only as strongly as needed. The browser then records the result with its sound.
+The page is plain JavaScript with no packages. It steps through the clip off screen and shrinks each frame to a small grid of colours. A web worker counts changes in brightness and strong red as it slides the field of view described in WCAG across the picture. To repair a clip, it mixes flickering areas with their own recent average, only as strongly as needed. The browser then records the result with its sound.
 
 **AI tools used:** Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. The product itself uses no AI. **Libraries:** none in the page. FFmpeg was used for one test.
 
@@ -29,7 +29,7 @@ The page is plain JavaScript with no packages. It steps through the clip off scr
 One test video beat our first repair. Our running average was quick enough to flicker too, and each fix pushed the problem further along the clip. We slowed the average and now calm the whole run of flicker at once.
 
 ## Accomplishments that we're proud of
-We set pass marks before writing any code. The checker is right on all 29 clips built to sit either side of each limit. The repair worked on all 241 failing clips among 300 random ones. Our verdicts match EA's open-source checker, IRIS, on all nine of its test videos that we compared.
+We set pass marks before writing any code. The checker is right on all 35 clips built to sit either side of each limit. By that same check, the repair worked on all 241 failing clips among 300 random ones. On nine test videos from EA's open-source checker, IRIS, we agreed with its published answers on the three-flashes rule every time.
 
 ## What we learned
 A flash is not just a bright frame. The rule depends on brightness, colour, area and timing together, and small mistakes in any of them change the answer.
@@ -52,5 +52,5 @@ Checking for risky patterns, longer clips, and testing with people who have phot
 5. **0:48** Point at the chart. Say: "The limit is three flashes in a second. These striped bars are over it."
 6. **1:00** Press **Make a calmer copy**. Say: "It softens only the parts that flicker, and only as much as it has to. Then it checks the finished file again."
 7. **1:18** When it passes, press play on the calmer copy. Say: "This copy passed the same check, so now it's shown."
-8. **1:32** Scroll to "How we tested it". Say: "We tested it on 29 clips built around the limits, 300 random ones, and nine videos from EA's own checker. The answers matched."
+8. **1:32** Scroll to "How we tested it". Say: "We tested it on 35 clips built around the limits and 300 random ones. On nine test videos from EA's own checker, we agreed on the three-flashes rule every time."
 9. **1:46** Scroll to "What it can't promise". Say: "It isn't a medical device, and it doesn't check striped patterns yet. But it means the first person to see a dangerous clip doesn't have to be the person it could hurt."

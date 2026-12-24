@@ -1,8 +1,8 @@
 {
- "clips": 29,
- "right": 29,
- "failing": 15,
- "repaired": 15,
+ "clips": 35,
+ "right": 35,
+ "failing": 18,
+ "repaired": 18,
  "random": {
   "clips": 300,
   "failing": 241,
@@ -199,6 +199,60 @@
    "afterRepair": true,
    "rounds": 1,
    "unchangedPercent": 5
+  },
+  {
+   "name": "strong red share just over 80%",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "strong red share just under 80%",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "red moving just over 0.2 in colour",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 1,
+   "unchangedPercent": 5
+  },
+  {
+   "name": "red moving just under 0.2 in colour",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
+  },
+  {
+   "name": "smooth flicker over a varied picture",
+   "shouldPass": false,
+   "passes": false,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 2,
+   "unchangedPercent": 18.1
+  },
+  {
+   "name": "gentle smooth flicker over a varied picture",
+   "shouldPass": true,
+   "passes": true,
+   "right": true,
+   "afterRepair": true,
+   "rounds": 0,
+   "unchangedPercent": 100
   },
   {
    "name": "red against grey, 2 a second",
