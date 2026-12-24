@@ -26,5 +26,5 @@ test('odd shapes and very short clips', () => {
   assert.ok(check({ ...grid(9, 9), times: [], frames: [] }).safe)
 })
 test('calming with nothing to do returns the same bytes', () => {
-  const px = Uint8Array.from({ length: 768 }, (_, i) => i % 256); assert.deepEqual(calmer(768)(px, 0, () => 1, new Uint8Array(768)), px)
+  const px = Uint8Array.from({ length: 768 }, (_, i) => i % 256); assert.deepEqual(calmer(256)(px, 0, null, new Uint8Array(768)), px)
 })

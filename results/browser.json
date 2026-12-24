@@ -1,0 +1,69 @@
+{
+ "note": "Recorded by hand from the page in the Claude app's built-in Chromium browser, 25 December 2026. 'Changes' are brightness or red changes in the busiest second; more than 6 fails.",
+ "exports": [
+  {
+   "clip": "burst25.mp4, 25 frames a second, with sound",
+   "changesBefore": 16,
+   "changesAfterExport": 1,
+   "passes": true,
+   "soundKept": true
+  },
+  {
+   "clip": "strobe60.mp4, 60 frames a second, with sound",
+   "changesBefore": 60,
+   "changesAfterExport": 1,
+   "passes": true,
+   "soundKept": true
+  },
+  {
+   "clip": "Storm at sea (sample)",
+   "changesBefore": 10,
+   "changesAfterExport": 5,
+   "passes": true
+  },
+  {
+   "clip": "Boss fight (sample)",
+   "changesBefore": 10,
+   "changesAfterExport": 1,
+   "passes": true
+  },
+  {
+   "clip": "Alarm corridor (sample)",
+   "changesBefore": 10,
+   "changesAfterExport": 2,
+   "passes": true
+  }
+ ],
+ "checkedOnly": [
+  {
+   "clip": "strobe60.webm",
+   "passes": false
+  },
+  {
+   "clip": "strobe.gif, 10 frames a second",
+   "passes": false
+  },
+  {
+   "clip": "calm-portrait.mp4",
+   "passes": true
+  },
+  {
+   "clip": "long.mp4, 33 seconds",
+   "passes": true,
+   "checkedSeconds": 30
+  },
+  {
+   "clip": "Corner lamp (sample)",
+   "passes": true
+  },
+  {
+   "clip": "Sunset drive (sample)",
+   "passes": true
+  }
+ ],
+ "badInput": [
+  "text renamed to .mp4",
+  "empty file",
+  "text file"
+ ]
+}

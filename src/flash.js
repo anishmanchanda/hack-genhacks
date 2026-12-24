@@ -120,15 +120,19 @@ function tight({ cols, rows, times, frames }, { from, to, box: [x0, y0, x1, y1] 
   return a < c ? [a / cols, b / rows, c / cols, d / rows] : [x0 / cols, y0 / rows, x1 / cols, y1 / rows]
 }
 
-// Calming mixes each spot with its own recent average. keep = 1 leaves it alone, 0 shows only the average.
+// Calming mixes each spot with its own recent average, in linear light.
+// keep has one value per pixel: 1 leaves it alone, 0 shows only the average. null leaves the whole frame alone.
 const TAU = 1 // seconds; slow enough that the average itself cannot flicker past the limit
-export function calmer(size) { // size: number of colour values per frame
-  const avg = new Float32Array(size); let last = null
-  return (px, t, keepAt, out) => {
+export function calmer(pixels) {
+  const avg = new Float32Array(pixels * 3); let last = null
+  return (px, t, keep, out) => {
     const a = last === null ? 1 : 1 - Math.exp(-Math.max(0, t - last) / TAU); last = t
-    for (let i = 0; i < size; i++) {
-      const x = LINEAR[px[i]], m = avg[i] += a * (x - avg[i]), k = keepAt(i)
-      out[i] = k >= 1 ? px[i] : toByte(m + k * (x - m))
+    for (let p = 0, i = 0; p < pixels; p++) {
+      const k = keep ? keep[p] : 1
+      for (const end = i + 3; i < end; i++) {
+        const v = px[i], x = LINEAR[v], m = avg[i] += a * (x - avg[i])
+        out[i] = k >= 1 ? v : toByte(m + k * (x - m))
+      }
     }
     return out
   }
@@ -160,8 +164,8 @@ export function plan(clip, onRound = () => {}) {
       for (let i = 0; i < n; i++) if (mark[i]) k[i] = k[i] < .04 ? 0 : k[i] / 2
     }
     rounds++; onRound(rounds)
-    const calm = calmer(n * 3), out = new Uint8Array(n * 3)
-    report = check(clip, f => { const k = keep[f]; return calm(clip.frames[f], times[f], k ? i => k[i / 3 | 0] : () => 1, out) })
+    const calm = calmer(n), out = new Uint8Array(n * 3)
+    report = check(clip, f => calm(clip.frames[f], times[f], keep[f], out))
   }
   return { before: first, after: report, keep, rounds }
 }

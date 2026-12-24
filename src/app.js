@@ -1,0 +1,257 @@
+import {grid} from './flash.js'
+import {samples} from './samples.js'
+import {source,surface,unreadable,unsupported} from './source.js'
+import {render,rgb} from './render.js'
+
+const $=id=>document.getElementById(id)
+const state={status:'idle'}
+let current,selection
+function cancel(){
+  current?.abort()
+  selection=null
+  $('playback').replaceChildren()
+  $('spans').replaceChildren()
+  $('still').width=1
+  $('work').hidden=$('result').hidden=true
+  for(const id of ['error','notice','verdict','summary','outcome','untouched'])$(id).textContent=''
+  Object.assign(state,{status:'idle',source:null,result:null,copy:null})
+}
+function stage(label,value=0){
+  state.status=label
+  if($('stage').textContent!==label)$('stage').textContent=label
+  $('work').hidden=false
+  $('progress').value=value
+}
+function fail(error,signal){
+  if(signal.aborted)return
+  const message=error instanceof RangeError?'This clip is too large to decode.':
+    error.name==='Error'?error.message:error.name==='NotSupportedError'?unsupported:unreadable
+  cancel()
+  state.status='error'
+  $('error').textContent='⚠︎ '+message
+}
+async function analyze(src,signal,repair=true){
+  const shape=grid(src.width,src.height)
+  const {cols,rows}=shape,ctx=surface(cols,rows)
+  const frames=[],times=Array.from(src.times)
+  const label=repair?'Reading the clip':'Checking the calmer copy'
+  let last=performance.now()
+  for await(const {canvas} of src.frames()){
+    signal.throwIfAborted()
+    ctx.drawImage(canvas,0,0,cols,rows)
+    frames.push(rgb(ctx.getImageData(0,0,cols,rows).data,new Uint8Array(cols*rows*3)))
+    if(performance.now()-last>40){
+      stage(label,.8*frames.length/times.length)
+      await new Promise(resolve=>setTimeout(resolve,0))
+      last=performance.now()
+    }
+  }
+  signal.throwIfAborted()
+  if(!times.length || frames.length!==times.length)throw Error(unreadable)
+  const checking=repair?'Looking for flashes':label
+  stage(checking,.8)
+  const worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
+  let abort
+  try{
+    return await new Promise((resolve,reject)=>{
+      abort=()=>reject(signal.reason)
+      signal.addEventListener('abort',abort)
+      worker.onerror=()=>reject(Error('The checker couldn’t start. Try a browser with module worker support.'))
+      worker.onmessage=({data})=>{
+        if(data.round)stage(checking,.8+.19*data.round/16)
+        else resolve(data)
+      }
+      worker.postMessage({clip:{...shape,times,frames},repair},frames.map(f=>f.buffer))
+    })
+  }finally{
+    worker.terminate()
+    signal.removeEventListener('abort',abort)
+  }
+}
+const seconds=t=>t.toFixed(1)
+const peak=r=>Math.floor(Math.max(...r.changes)/2)
+function chart(src,result){
+  const canvas=$('chart'),w=canvas.width=Math.round(canvas.clientWidth*2),h=canvas.height=280
+  const c=canvas.getContext('2d'),top=Math.max(5,peak(result)+1)
+  const unit=h/top,n=Math.min(Math.ceil(src.seconds*12),Math.floor(w/10))
+  const bars=new Uint8Array(n)
+  result.changes.forEach((value,i)=>{
+    const j=Math.min(n-1,Math.floor(src.times[i]/src.seconds*n))
+    bars[j]=Math.max(bars[j],Math.floor(value/2))
+  })
+  bars.forEach((v,i)=>{
+    c.fillStyle='#164b86'
+    c.fillRect(i*w/n,h-v*unit,w/n-2,v*unit)
+  })
+  for(const s of result.spans){
+    const x=s.from/src.seconds*w,end=s.to/src.seconds*w
+    c.save()
+    c.beginPath();c.rect(x,0,end-x,h);c.clip()
+    c.fillStyle='#e8af542e';c.fillRect(x,0,end-x,h)
+    c.strokeStyle='#b97216';c.lineWidth=3
+    c.beginPath()
+    for(let a=x-h;a<end;a+=16){c.moveTo(a,h);c.lineTo(a+h,0)}
+    c.stroke();c.restore()
+  }
+  const y=h-3*unit
+  c.fillStyle='#202322';c.fillRect(0,y,w,3)
+  c.fillStyle='#faf9f4';c.fillRect(0,y-38,100,38)
+  c.font='26px system-ui';c.fillStyle='#202322';c.fillText('Limit 3',3,y-7)
+  $('end').textContent=seconds(src.seconds)+' s'
+  canvas.setAttribute('aria-label',`Peak of ${peak(result)} flashes per second. Limit 3. ${result.spans.length} failing intervals hatched.`)
+}
+function where([x,y,r,b]){
+  if(r-x>.8 && b-y>.8)return 'across the picture'
+  if(x+r<.75)return 'left side'
+  if(x+r>1.25)return 'right side'
+  if(y+b<.75)return 'upper part'
+  if(y+b>1.25)return 'lower part'
+  return 'centre'
+}
+async function select(span,button,signal){
+  const token=selection={}
+  const src=state.source
+  const index=span?src.times.findIndex(t=>t>=span.from):0
+  for await(const {canvas,t} of src.frames(index)){
+    if(signal.aborted || token!==selection)return
+    if(t<src.times[index])continue
+    const still=$('still'),scale=Math.min(1,1200/Math.max(src.width,src.height))
+    const w=still.width=Math.max(1,Math.round(src.width*scale))
+    const h=still.height=Math.max(1,Math.round(src.height*scale))
+    const ctx=still.getContext('2d')
+    ctx.drawImage(canvas,0,0,w,h)
+    let caption='Still frame at '+seconds(t)+' s'
+    if(span){
+      const [x,y,r,b]=span.box
+      for(const [color,size] of [['#161616',9],['#ffca60',5]]){
+        ctx.strokeStyle=color;ctx.lineWidth=size*w/800
+        ctx.strokeRect(x*w,y*h,(r-x)*w,(b-y)*h)
+      }
+      caption+='. '+(span.red?'Red flashes':'Flashes')+': '+where(span.box)
+      for(const el of $('spans').children)el.setAttribute('aria-pressed',el===button)
+    }
+    $('location').textContent=caption
+    return
+  }
+}
+async function open(input){
+  cancel()
+  current=new AbortController()
+  const {signal}=current
+  try{
+    stage('Reading the clip')
+    if(!window.Worker || !window.createImageBitmap)throw Error(unsupported)
+    const src=await source(input,signal)
+    signal.throwIfAborted()
+    if(!src.times.length)throw Error('This clip is empty. Choose another clip.')
+    src.seconds??=src.times.at(-1)+(src.times.at(-1)-src.times.at(-2)||1/30)
+    state.source=src
+    $('notice').textContent=src.name+(src.truncated?' · Only the first 30 seconds will be checked and copied.':'')
+    const result=await analyze(src,signal)
+    signal.throwIfAborted()
+    state.result=result
+    const {safe,spans}=result
+    for(const span of spans){
+      const b=document.createElement('button')
+      b.textContent=seconds(span.from)+' s to '+seconds(span.to)+' s'
+      b.onclick=()=>select(span,b,signal).catch(e=>fail(e,signal))
+      $('spans').append(b)
+    }
+    await select(spans[0],$('spans').firstChild,signal)
+    signal.throwIfAborted()
+    $('work').hidden=true
+    $('verdict').className=safe?'':'warn'
+    $('verdict').textContent=safe?(src.truncated?'✓ The first 30 seconds pass.':'✓ This clip passes.'):"⚠︎ Don't play this clip."
+    $('summary').textContent=(peak(result)?'It flashes up to '+peak(result)+(peak(result)===1?' time':' times')+' in one second':'We found no flashing large enough to count')+(spans.some(s=>s.red)?', including red flashes':'')+
+      (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+' Passing is not a guarantee: patterns are not checked.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
+    $('result').hidden=false
+    $('make').hidden=safe
+    chart(src,result)
+    state.status='done'
+    $('verdict').focus()
+    return result
+  }catch(e){fail(e,signal)}
+}
+$('make').onclick=async()=>{
+  const {signal}=current,{source:src,result:{keep}}=state
+  $('make').hidden=true
+  stage('Calming the flashes')
+  $('cancel').focus()
+  let untouched=0
+  keep.forEach((mask,i)=>{
+    let count=0
+    if(mask)for(const k of mask)if(k===1)count++
+    untouched+=((src.times[i+1]??src.seconds)-src.times[i])*(mask?count/mask.length:1)
+  })
+  $('untouched').textContent=Math.floor(100*untouched/src.seconds)+'% of the clip was left as it was.'
+  try{
+    const file=await render(src,keep,signal,p=>stage('Calming the flashes',p))
+    signal.throwIfAborted()
+    stage('Checking the calmer copy')
+    const verification=new AbortController()
+    const stop=()=>verification.abort()
+    signal.addEventListener('abort',stop)
+    try{
+      const copy=await source(file,verification.signal,true)
+      const report=await analyze(copy,verification.signal,false)
+      signal.throwIfAborted()
+      state.copy=report
+    }finally{stop();signal.removeEventListener('abort',stop)}
+    $('work').hidden=true
+    $('outcome').tabIndex=-1
+    state.status='done'
+    if(!state.copy.safe){
+      $('outcome').className='warn'
+      $('outcome').textContent="⚠︎ We couldn't make this one safe. Don't play it."
+      $('outcome').focus()
+      return
+    }
+    $('outcome').className=''
+    $('outcome').textContent='✓ The calmer copy passes the same check.'
+    const video=document.createElement('video'),link=document.createElement('a')
+    const url=URL.createObjectURL(file)
+    signal.addEventListener('abort',()=>{
+      video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)
+    })
+    video.controls=true
+    video.playsInline=true
+    video.src=link.href=url
+    link.download=file.name
+    link.textContent='Download'
+    $('playback').append(video,link)
+    video.focus()
+  }catch(e){fail(e,signal)}
+}
+$('cancel').onclick=()=>{cancel();$('choose').focus()}
+$('choose').onclick=()=>$('file').click()
+$('file').onchange=e=>{
+  const file=e.target.files[0]
+  if(file)open(file)
+  e.target.value=''
+}
+window.ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')}
+window.ondragleave=()=>$('drop').classList.remove('drag')
+window.ondrop=e=>{
+  e.preventDefault()
+  $('drop').classList.remove('drag')
+  if(e.dataTransfer.files.length)open(e.dataTransfer.files[0])
+}
+for(const sample of samples){
+  const b=document.createElement('button'),ctx=surface(144,104)
+  sample.draw(ctx,144,104,0)
+  b.append(ctx.canvas,sample.name)
+  b.onclick=()=>open(sample)
+  $('samples').append(b)
+}
+window.app={open,state}
+window.checkSamples=async()=>{
+  const results=[]
+  for(const scene of samples){
+    const r=await open(scene)
+    if(!r)break
+    results.push({name:scene.name,safe:r.safe,spans:r.spans,peak:peak(r)})
+  }
+  return results
+}
+window.addEventListener('resize',()=>{if(state.result&&!$('result').hidden)chart(state.source,state.result)})
+window.addEventListener('pagehide',cancel)

@@ -3,8 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { check, plan, calmer } from '../src/flash.js'
 import { cases, random } from '../test/clips.js'
 const rows = cases.map(({ name, safe, clip }) => {
-  const p = plan(clip), calm = calmer(clip.frames[0].length); let same = 0, all = 0
-  clip.frames.forEach((px, f) => { const k = p.keep[f], out = calm(px, clip.times[f], k ? i => k[i / 3 | 0] : () => 1, new Uint8Array(px.length)); for (let i = 0; i < px.length; i++) { all++; same += out[i] === px[i] } })
+  const p = plan(clip), calm = calmer(clip.cols * clip.rows); let same = 0, all = 0
+  clip.frames.forEach((px, f) => { const out = calm(px, clip.times[f], p.keep[f], new Uint8Array(px.length)); for (let i = 0; i < px.length; i++) { all++; same += out[i] === px[i] } })
   return { name, shouldPass: safe, passes: p.before.safe, right: p.before.safe === safe, afterRepair: p.after.safe, rounds: p.rounds, unchangedPercent: +(100 * same / all).toFixed(1) }
 })
 // Many random clips: is every failing one repaired?
