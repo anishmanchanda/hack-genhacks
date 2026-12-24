@@ -106,7 +106,18 @@ export function spans(report, clip) {
     if (s && h.from <= s.to + .25) { s.to = Math.max(s.to, h.t); s.from = Math.min(s.from, h.from); s.red ||= h.kind === 'red'; s.light ||= h.kind === 'light'; s.box = s.box.map((v, i) => i < 2 ? Math.min(v, box[i]) : Math.max(v, box[i])) }
     else out.push({ from: h.from, to: h.t, light: h.kind === 'light', red: h.kind === 'red', box })
   }
-  return out.map(s => ({ ...s, box: [s.box[0] / clip.cols, s.box[1] / clip.rows, s.box[2] / clip.cols, s.box[3] / clip.rows] }))
+  return out.map(s => ({ ...s, box: tight(clip, s) }))
+}
+// The smallest box around the cells that really change during a span, as shares of the picture.
+function tight({ cols, rows, times, frames }, { from, to, box: [x0, y0, x1, y1] }) {
+  const lo = new Uint8Array(cols * rows * 3).fill(255), hi = new Uint8Array(cols * rows * 3)
+  times.forEach((t, f) => { if (t >= from - .1 && t <= to) frames[f].forEach((v, i) => { if (v < lo[i]) lo[i] = v; if (v > hi[i]) hi[i] = v }) })
+  let a = x1, b = y1, c = x0, d = y0
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * cols + x) * 3, L = k => .2126 * LINEAR[k[i]] + .7152 * LINEAR[k[i + 1]] + .0722 * LINEAR[k[i + 2]]
+    if (L(hi) - L(lo) >= STEP || hi[i] - lo[i] > 60) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + 1); d = Math.max(d, y + 1) }
+  }
+  return a < c ? [a / cols, b / rows, c / cols, d / rows] : [x0 / cols, y0 / rows, x1 / cols, y1 / rows]
 }
 
 // Calming mixes each spot with its own recent average. keep = 1 leaves it alone, 0 shows only the average.
