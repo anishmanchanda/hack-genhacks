@@ -163,31 +163,38 @@
    "passesGuardsStricterRule": true
   },
   {
-   "name": "footage-red.webm",
-   "wePass": true,
-   "ourChanges": 4,
-   "guardChanges": 4,
-   "passesGuardsStricterRule": false
-  },
-  {
-   "name": "footage-white.webm",
+   "name": "edge.webm",
    "wePass": true,
    "ourChanges": 1,
    "guardChanges": 0,
    "passesGuardsStricterRule": true
   },
   {
+   "name": "footage-red.webm",
+   "wePass": true,
+   "ourChanges": 3,
+   "guardChanges": 2,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "footage-white.webm",
+   "wePass": true,
+   "ourChanges": 2,
+   "guardChanges": 2,
+   "passesGuardsStricterRule": true
+  },
+  {
    "name": "gif.webm",
    "wePass": true,
-   "ourChanges": 0,
+   "ourChanges": 1,
    "guardChanges": 0,
    "passesGuardsStricterRule": true
   },
   {
    "name": "red.webm",
    "wePass": true,
-   "ourChanges": 0,
-   "guardChanges": 0,
+   "ourChanges": 1,
+   "guardChanges": 2,
    "passesGuardsStricterRule": true
   },
   {

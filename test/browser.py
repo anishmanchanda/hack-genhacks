@@ -31,15 +31,15 @@ CASES = {
     'storm': ('Storm at sea', False, False), 'boss': ('Boss fight', False, False), 'alarm': ('Alarm corridor', False, False),
     'lamp': ('Corner lamp', True, False), 'sunset': ('Sunset drive', True, False),
     'strobe60': ('strobe60.webm', False, True), 'red': ('red.webm', False, True), 'gif': ('strobe.gif', False, False),
-    'slow': ('slow.webm', True, True), 'bad': ('bad.mp4', None, False), 'extension': None,
+    'slow': ('slow.webm', True, True), 'edge': ('edge.webm', False, True), 'bad': ('bad.mp4', None, False), 'extension': None,
 }
 # Real footage with flashes added, only when bench/footage.mjs has made the files.
 EXTRA = {'footage-white': ('footage-white.webm', False, False), 'footage-red': ('footage-red.webm', False, False)}
 
-SITE = '''<!doctype html><meta charset=utf-8><title>A page with clips</title>
-<script>window.sent=[];window.chrome={runtime:{sendMessage:m=>sent.push(m),onMessage:{addListener:f=>window.answer=f}}}</script>
+STUB = '''<script>window.sent=[];window.chrome={runtime:{sendMessage:m=>sent.push(m),onMessage:{addListener:f=>window.answer=f}}}</script>
 <script src="/extension/guard.js"></script>
-<video id=bad autoplay muted loop width=320 height=180 src="strobe60.webm"></video>
+'''
+SITE = '''<video id=bad autoplay muted loop width=320 height=180 src="strobe60.webm"></video>
 <video id=good autoplay muted loop width=320 height=180 src="calm.webm"></video>
 <video id=stream autoplay muted loop width=320 height=180></video>
 <img id=gif width=320 height=180 src="strobe.gif">
@@ -50,6 +50,7 @@ def make(case):
     if case == 'strobe60': strobe('strobe60.webm', 'black', 'white', 10, 60, VP8)
     if case == 'red': strobe('red.webm', '0x008383', 'red', 5, 30, VP8)
     if case == 'slow': strobe('slow.webm', 'black', 'white', 2, 30, VP8)
+    if case == 'edge': strobe('edge.webm', 'black', 'white', 3.5, 30, VP8)  # seven changes a second: just over the limit
     if case == 'gif': strobe('strobe.gif', 'black', 'white', 5, 10)
     if case == 'bad': (CLIPS / 'bad.mp4').write_text('this is not a video')
 
@@ -99,6 +100,15 @@ def run(page, base, case):
     safe = js(page, 'app.state.result.safe')
     row |= {'passes': safe, 'changesBefore': js(page, 'Math.max(...app.state.result.changes)')}
     assert safe == should_pass, row
+    if case == 'edge': assert row['changesBefore'] == 7 and 'flashes more than 3 times' in text('summary'), text('summary')
+    if not safe:
+        # The verdict must not wait for the repair to be planned.
+        shown = time.time() - started
+        row['verdictShownBeforePlan'] = js(page, 'app.state.shownBeforePlan')
+        until(page, '!!app.state.result.ready', 60, 'the repair plan')
+        row |= {'secondsToVerdict': round(shown, 1), 'secondsToPlan': round(time.time() - started, 1)}
+        assert row['verdictShownBeforePlan'], row
+        assert not js(page, "document.getElementById('key').hidden")
     assert js(page, "document.querySelectorAll('video').length") == 0, 'the original must never be in the page'
     assert js(page, "document.getElementById('make').hidden") == safe
     if not safe:
@@ -120,7 +130,9 @@ def run(page, base, case):
 
 def extension(page, base):
     """The extension's own files, with a stand-in for the browser's extension API."""
-    make('strobe60'); make('gif'); strobe('calm.webm', 'gray', 'gray', 1, 30, VP8); (CLIPS / 'site.html').write_text(SITE)
+    make('strobe60'); make('gif'); strobe('calm.webm', 'gray', 'gray', 1, 30, VP8); head = '<!doctype html><meta charset=utf-8><title>A page with clips</title>\n'
+    (CLIPS / 'site.html').write_text(head + STUB + SITE)
+    (CLIPS / 'real.html').write_text(head + SITE)  # for test/chrome.mjs, where the real extension is loaded
     subprocess.run(['sh', str(ROOT / 'extension.sh')], check=True, capture_output=True)
     site = base + '.cache/clips/site.html'
     held = """JSON.stringify(Object.fromEntries(['bad','good','stream','gif'].map(i=>{const e=document.getElementById(i);

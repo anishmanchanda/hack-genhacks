@@ -179,9 +179,9 @@ export function calmer(pixels) {
 
 // Finds how strongly to calm each cell at each moment. Around every failure, take the whole run of busy flicker
 // (over two flashes a second) in that window, halve what is kept there, and check again.
-export function plan(clip, onRound = () => {}) {
+export function plan(clip, onRound = () => {}, first = check(clip)) {
   const { cols, rows, times } = clip, n = cols * rows, F = times.length
-  const keep = times.map(() => null), first = check(clip) // null: this frame is untouched
+  const keep = times.map(() => null) // null: this frame is untouched
   let report = first.safe ? first : check(clip, undefined, true), rounds = 0
   while (!report.safe && rounds < 16) {
     const touched = new Map(), done = new Map() // frame -> cells to calm this round; window -> last frame handled

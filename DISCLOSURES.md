@@ -12,6 +12,6 @@
 
 **Test data.** Our own clips are drawn by code. The real footage is the sample data of the scikit-video package, including a clip of Big Buck Bunny (Blender Foundation). We added the flashes. The footage is downloaded, not included. We compared our answers with the test videos and expected results published by [EA's IRIS project](https://github.com/electronicarts/IRIS) (BSD 3-Clause). No IRIS code or video is included here, only our comparison in `results/iris.json`. We learned the rule for long, slow flashing from IRIS's documentation and wrote our own version.
 
-**Not tested.** The extension has been tested with a stand-in for Chrome's extension API, not yet loaded in Chrome. The IRIS comparison was made before a correction to how flashes are counted. No person with epilepsy, clinician or accessibility specialist has tested this.
+**Not tested.** The extension has been tested with a stand-in for Chrome's extension API, not yet used in Chrome. The IRIS comparison was made before a correction to how flashes are counted. The flashes in our real footage were added by us; no naturally flashing footage has been tested. No person with epilepsy, clinician or accessibility specialist has tested this.
 
 **Licence.** MIT, see `LICENSE`.

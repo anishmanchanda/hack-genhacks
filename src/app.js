@@ -14,7 +14,7 @@ function cancel(){
   $('still').width=1
   $('work').hidden=$('result').hidden=true
   for(const id of ['error','notice','verdict','summary','outcome','untouched'])$(id).textContent=''
-  Object.assign(state,{status:'idle',source:null,result:null,copy:null})
+  Object.assign(state,{status:'idle',source:null,result:null,copy:null,waiting:null,shownBeforePlan:null})
 }
 function stage(label,value=0){
   state.status=label
@@ -50,26 +50,46 @@ async function analyze(src,signal,repair=true){
   if(!times.length || frames.length!==times.length)throw Error(unreadable)
   const checking=repair?'Looking for flashes':label
   stage(checking,.8)
+  return inspect({...shape,times,frames},repair,signal,checking)
+}
+// Resolves with the verdict as soon as the first check is done. For a failing clip the worker then keeps going,
+// and result.plan resolves with the repair, so nobody waits for a repair to learn that a clip is dangerous.
+function inspect(clip,repair,signal,label){
   const worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
-  let abort
-  try{
-    return await new Promise((resolve,reject)=>{
-      abort=()=>reject(signal.reason)
-      signal.addEventListener('abort',abort)
-      worker.onerror=()=>reject(Error('The checker couldn’t start. Try a browser with module worker support.'))
-      worker.onmessage=({data})=>{
-        if(data.round)stage(checking,.8+.19*data.round/16)
-        else resolve(data)
-      }
-      worker.postMessage({clip:{...shape,times,frames},repair},frames.map(f=>f.buffer))
-    })
-  }finally{
+  const verdict=Promise.withResolvers(),planned=Promise.withResolvers()
+  planned.promise.catch(()=>{}) // reported only if the reader asks for a copy
+  let result
+  function end(error){
     worker.terminate()
     signal.removeEventListener('abort',abort)
+    if(error){verdict.reject(error);planned.reject(error)}
   }
+  const abort=()=>end(signal.reason)
+  signal.addEventListener('abort',abort)
+  worker.onerror=()=>end(Error('The checker couldn’t start. Try a browser with module worker support.'))
+  worker.onmessage=({data})=>{
+    if(data.report){
+      result={...data.report,plan:planned.promise,round:0,ready:null}
+      verdict.resolve(result)
+      if(!repair || result.safe)end()
+    }else if(data.round){
+      result.round=data.round
+      if(state.waiting===result)stage(planning,data.round/16)
+    }else{
+      result.ready=data.plan
+      planned.resolve(data.plan)
+      end()
+    }
+  }
+  worker.postMessage({clip,repair},clip.frames.map(f=>f.buffer))
+  return verdict.promise
 }
+const planning='Working out how much to calm'
 const seconds=t=>t.toFixed(1)
-const peak=r=>Math.floor(Math.max(...r.changes)/2)
+const OVER=6 // changes in a second: three flashes. One more fails.
+const most=r=>Math.max(0,...r.changes)
+const peak=r=>Math.floor(most(r)/2)
+const count=r=>most(r)===OVER+1?'more than 3':peak(r) // seven changes are three and a half flashes
 function chart(src,result){
   const canvas=$('chart'),w=canvas.width=Math.round(canvas.clientWidth*2),h=canvas.height=280
   const c=canvas.getContext('2d'),top=Math.max(5,peak(result)+1)
@@ -77,28 +97,28 @@ function chart(src,result){
   const bars=new Uint8Array(n)
   result.changes.forEach((value,i)=>{
     const j=Math.min(n-1,Math.floor(src.times[i]/src.seconds*n))
-    bars[j]=Math.max(bars[j],Math.floor(value/2))
+    bars[j]=Math.max(bars[j],value)
   })
+  // Stripes mean one thing only: this bar is over the limit.
   bars.forEach((v,i)=>{
-    c.fillStyle='#164b86'
-    c.fillRect(i*w/n,h-v*unit,w/n-2,v*unit)
-  })
-  for(const s of result.spans){
-    const x=s.from/src.seconds*w,end=s.to/src.seconds*w
+    const x=i*w/n,width=w/n-2,height=v/2*unit,over=v>OVER
+    c.fillStyle=over?'#f3cf94':'#164b86'
+    c.fillRect(x,h-height,width,height)
+    if(!over)return
     c.save()
-    c.beginPath();c.rect(x,0,end-x,h);c.clip()
-    c.fillStyle='#e8af542e';c.fillRect(x,0,end-x,h)
-    c.strokeStyle='#b97216';c.lineWidth=3
+    c.beginPath();c.rect(x,h-height,width,height);c.clip()
+    c.strokeStyle='#905008';c.lineWidth=5
     c.beginPath()
-    for(let a=x-h;a<end;a+=16){c.moveTo(a,h);c.lineTo(a+h,0)}
+    for(let a=Math.floor((x-h)/14)*14;a<x+width;a+=14){c.moveTo(a,h);c.lineTo(a+h,0)}
     c.stroke();c.restore()
-  }
+  })
   const y=h-3*unit
   c.fillStyle='#202322';c.fillRect(0,y,w,3)
   c.fillStyle='#faf9f4';c.fillRect(0,y-38,100,38)
   c.font='26px system-ui';c.fillStyle='#202322';c.fillText('Limit 3',3,y-7)
+  $('key').hidden=result.safe
   $('end').textContent=seconds(src.seconds)+' s'
-  canvas.setAttribute('aria-label',`Peak of ${peak(result)} flashes per second. Limit 3. ${result.spans.length} failing intervals hatched.`)
+  canvas.setAttribute('aria-label',`Peak of ${count(result)} flashes per second. Limit 3. ${result.safe?'No bar is':'Striped bars are'} over the limit.`)
 }
 function where([x,y,r,b]){
   if(r-x>.8 && b-y>.8)return 'across the picture'
@@ -162,21 +182,30 @@ async function open(input){
     $('work').hidden=true
     $('verdict').className=safe?'':'warn'
     $('verdict').textContent=safe?(src.truncated?'✓ The first 30 seconds pass.':'✓ This clip passes.'):"⚠︎ Don't play this clip."
-    $('summary').textContent=(peak(result)?'It flashes up to '+peak(result)+(peak(result)===1?' time':' times')+' in one second':'We found no flashing large enough to count')+(spans.some(s=>s.red)?', including red flashes':'')+
+    $('summary').textContent=(peak(result)?'It flashes '+(most(result)===OVER+1?'':'up to ')+count(result)+(peak(result)===1?' time':' times')+' in one second':'We found no flashing large enough to count')+(spans.some(s=>s.red)?', including red flashes':'')+
       (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+(result.long?' But it flashes slowly for a long time, which stricter tests do not allow. Be careful.':'')+' Passing is not a guarantee: patterns are not checked.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
     $('result').hidden=false
     $('make').hidden=safe
     chart(src,result)
+    if(!safe)state.shownBeforePlan=!result.ready
     state.status='done'
     $('verdict').focus()
     return result
   }catch(e){fail(e,signal)}
 }
 $('make').onclick=async()=>{
-  const {signal}=current,{source:src,result:{keep}}=state
+  const {signal}=current,{source:src,result}=state
   $('make').hidden=true
-  stage('Calming the flashes')
+  stage(planning,result.round/16)
   $('cancel').focus()
+  let keep
+  try{
+    state.waiting=result
+    keep=(await result.plan).keep
+  }catch(e){return fail(e,signal)}
+  finally{state.waiting=null}
+  if(signal.aborted)return
+  stage('Calming the flashes')
   let untouched=0
   keep.forEach((mask,i)=>{
     let count=0

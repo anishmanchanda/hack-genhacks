@@ -45,3 +45,5 @@ footer p, footer ul, footer ol { max-width: 46rem; margin: 0 0 .8rem }
 footer ul, footer ol { padding-left: 1.3rem }
 footer li { margin: .45rem 0 }
 footer a { all: revert; color: #0e4d86 }
+#key { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px }
+#key span { width: 22px; height: 15px; background: repeating-linear-gradient(135deg, #905008 0 2px, #f3cf94 2px 6px) }

@@ -29,6 +29,7 @@ sh test.sh            # about a minute once installed
 1. **Read.** The page steps through the clip off screen, one frame at a time, and shrinks each frame to a grid of about 128 by 72 colours.
 2. **Find.** Under WCAG 2.2, a clip fails if a large enough area flashes more than three times in any one second. The page looks for changes in brightness of 10% or more, and for changes to or from strong red. It slides the 10-degree field of view the rule describes across the whole picture.
 3. **Calm.** Where a clip fails, the page mixes each spot with its own recent average. It starts gently and gets stronger only where the clip still fails. The repair also satisfies the older red-flash rule from WCAG 2.0, which other tools still use.
+   You see the verdict as soon as the first check is done, and the page works out the repair afterwards. In our last test run the "Boss fight" sample gave its verdict in about 1 second, and the repair plan was ready after about 6. Longer and more detailed clips take longer.
 4. **Check again.** It records the calmer copy, opens the finished file and runs the same check on it. You only get the copy if it passes.
 
 You only ever see still pictures of the original.
@@ -43,7 +44,7 @@ Clips on web pages often start before you can save and check them. The extension
 
 Run `sh extension.sh`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `dist/extension`.
 
-This is an early version. Our tests run its real files on a page with four clips, but with a stand-in for Chrome's extension API. **We have not yet loaded it in Chrome itself.** Players that hide their file, as many big video sites do, stay held but can't be checked. It doesn't catch animated WebP, GIFs without `.gif` in their address, or animations drawn by a page.
+This is an early version. Our tests run its real files on a page with four clips, but with a stand-in for Chrome's extension API. **We have not yet used it in Chrome itself.** With Google Chrome installed, `sh test.sh && node test/chrome.mjs` tries exactly that: it loads the real extension in a windowless Chrome with an empty profile, checks three clips, and writes `results/chrome.json` only if everything works. That script has not been run successfully yet, because the sandbox this was built in stops Chrome from starting. Players that hide their file, as many big video sites do, stay held but can't be checked. It doesn't catch animated WebP, GIFs without `.gif` in their address, or animations drawn by a page.
 
 ## Tests
 
@@ -52,7 +53,7 @@ This is an early version. Our tests run its real files on a page with four clips
 | Right answer on clips built to sit either side of each limit | 35 of 35 |
 | Every failing clip passes after repair, and passing clips are left alone | 18 of 18 built clips, and 239 of 239 failing clips among 300 random ones, by our own checker |
 | Areas and moments away from the flicker are not calmed | Pass |
-| The real page opens a clip, calms it, records it, loads the file back and passes it | 6 of 6 in the automated test, in a headless Chromium: three samples, a 60-frames-a-second strobe and a red strobe with sound, and a GIF ([results/browser.json](results/browser.json)) |
+| The real page opens a clip, calms it, records it, loads the file back and passes it | 7 of 7 in the automated test, in a headless Chromium: three samples, a GIF, and three strobes with sound (60 frames a second, red, and one just over the limit) ([results/browser.json](results/browser.json)) |
 
 ### A second opinion
 
@@ -60,10 +61,10 @@ A repair shouldn't be judged only by the checker that made it. So we ran everyth
 
 | Judged by flash-guard | Result |
 |---|---|
-| Finished files exported by the real page | 8 of 8 are within three flashes a second. 7 of 8 also meet its own rule, which allows about half as many. The page records in real time, so counts vary a little between runs |
+| Finished files exported by the real page | 9 of 9 are within three flashes a second. All 9 also met its own rule in the last run, which allows about half as many. The page records in real time, so counts vary a little between runs |
 | Repaired built and random clips | 255 of 257 are within three flashes a second. 248 of the 257 were over before repair |
 | Same verdict as ours on clips before repair | 32 of 35 built clips and 289 of 300 random ones |
-| Real footage: three videos, with white or red flashes added by us | Same verdict on all 12 versions. All six flashing ones are within the limit after repair |
+| Real footage: three videos, with white or red flashes added by us | Same verdict on all 12 versions. All six flashing ones are within the limit after repair. We have not tested footage that flashes naturally, such as lightning or a concert |
 
 Two repaired random clips (40 and 71) are still over by its count and not by ours. We centre each picture on a 4:3 screen, so that its field of view matches WCAG's example. Without that, it accepts 248 of the 257. It uses the older red rule and can't see gradual flicker, which explains some differences. This is not a run through PEAT, the Harding test or IRIS.
 
@@ -71,7 +72,7 @@ flash-guard also changed our repair. On real footage with red flashes, our first
 
 ### IRIS
 
-We compared our answers with the ones EA publishes for nine test videos from its open-source checker, IRIS. We agreed on the three-flashes rule for all nine, though only two of them break it, and neither has red flashes. IRIS also fails clips that flash slowly for a long time. WCAG allows that, so our page passes such a clip but warns about it. That check matched on all seven videos where IRIS recorded it. **This comparison was made before we corrected how flashes are counted (below) and has not been run again since.**
+We compared our answers with the ones EA publishes for nine test videos from its open-source checker, IRIS. We agreed on the three-flashes rule for all nine, though only two of them break it, and neither has red flashes. IRIS also fails clips that flash slowly for a long time. WCAG allows that, so our page passes such a clip but warns about it. That check matched on all seven videos where IRIS recorded it. **This comparison was made before we corrected how flashes are counted (below) and has not been run again since.** The videos are on IRIS's GitHub page, which we could not reach where this was built. To repeat it, download IRIS's `test/Iris.Tests/data` folder and run the last command below.
 
 ### Run them again
 
