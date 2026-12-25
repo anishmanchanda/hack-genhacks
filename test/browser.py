@@ -32,6 +32,7 @@ CASES = {
     'lamp': ('Corner lamp', True, False), 'sunset': ('Sunset drive', True, False),
     'strobe60': ('strobe60.webm', False, True), 'red': ('red.webm', False, True), 'gif': ('strobe.gif', False, False),
     'slow': ('slow.webm', True, True), 'edge': ('edge.webm', False, True), 'bad': ('bad.mp4', None, False), 'extension': None,
+    'loop': ('loop.webm', False, False), 'loopgif': ('loop.gif', False, False),
 }
 # Real footage with flashes added, only when bench/footage.mjs has made the files.
 EXTRA = {'footage-white': ('footage-white.webm', False, False), 'footage-red': ('footage-red.webm', False, False)}
@@ -52,6 +53,9 @@ def make(case):
     if case == 'slow': strobe('slow.webm', 'black', 'white', 2, 30, VP8)
     if case == 'edge': strobe('edge.webm', 'black', 'white', 3.5, 30, VP8)  # seven changes a second: just over the limit
     if case == 'gif': strobe('strobe.gif', 'black', 'white', 5, 10)
+    if case in ('loopgif', 'loop'):  # two flashes at each end of 2.5 seconds: within the limit once, over it on a loop
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=black:s=320x180:r=10:d=2.5', '-f', 'lavfi', '-i', 'color=white:s=320x180:r=10:d=2.5',
+            '-filter_complex', "[0][1]overlay=enable='mod(n,2)*(lt(n,4)+gte(n,21))'[v]", '-map', '[v]', *([] if case == 'loopgif' else VP8[:4]), str(CLIPS / CASES[case][0])], check=True)
     if case == 'bad': (CLIPS / 'bad.mp4').write_text('this is not a video')
 
 
@@ -101,6 +105,8 @@ def run(page, base, case):
     row |= {'passes': safe, 'changesBefore': js(page, 'Math.max(...app.state.result.changes)')}
     assert safe == should_pass, row
     if case == 'edge': assert row['changesBefore'] == 7 and 'flashes more than 3 times' in text('summary'), text('summary')
+    assert js(page, 'app.state.result.join') == case.startswith('loop'), row
+    if case.startswith('loop'): assert 'loops back' in text('summary'), text('summary')
     if not safe:
         # The verdict must not wait for the repair to be planned.
         shown = time.time() - started

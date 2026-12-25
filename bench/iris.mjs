@@ -23,6 +23,7 @@ if (process.argv[1]?.endsWith('iris.mjs')) {
     rows.push({ name, irisMostChanges: iris, ourMostChanges: Math.max(...p.before.changes), irisFlashFail: codes.has(old ? 2 : 3), ourFlashFail: !p.before.safe,
       irisLongFlashing: old ? 'not recorded' : codes.has(2), ourLongFlashing: p.before.long, repairedCopyPasses: p.after.safe })
   }
+  if (!rows.length) { console.error('No *_RELATIVE.csv files in that folder. Copy the test videos and their CSV files into one folder. Nothing was saved.'); process.exit(1) }
   writeFileSync('results/iris.json', JSON.stringify({ source: 'github.com/electronicarts/IRIS, test/Iris.Tests/data', videos: rows.length, agreeOnFlashes: rows.filter(r => r.irisFlashFail === r.ourFlashFail).length, longFlashingCompared: rows.filter(r => r.irisLongFlashing !== 'not recorded').length, agreeOnLongFlashing: rows.filter(r => r.irisLongFlashing === r.ourLongFlashing).length, rows }, null, 1) + '\n')
   console.table(rows)
 }

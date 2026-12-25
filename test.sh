@@ -14,7 +14,7 @@ if ! cmp -s requirements-test.txt .venv/installed.txt; then
 fi
 .venv/bin/python test/browser.py storm boss bad > .cache/logs/browser1.log 2>&1 & a=$!
 .venv/bin/python test/browser.py alarm red gif slow edge > .cache/logs/browser2.log 2>&1 & b=$!
-.venv/bin/python test/browser.py extension strobe60 lamp sunset > .cache/logs/browser3.log 2>&1 & c=$!
+.venv/bin/python test/browser.py extension strobe60 lamp sunset loop loopgif > .cache/logs/browser3.log 2>&1 & c=$!
 code=0
 node --test test/flash.test.js test/random.test.js || code=1
 for job in "$a 1" "$b 2" "$c 3"; do

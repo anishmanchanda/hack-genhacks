@@ -1,4 +1,4 @@
-// Finds flashing that breaks the WCAG 2.2 "three flashes" limit, and plans the smallest calming that fixes it.
+// Finds flashing that breaks the WCAG 2.2 "three flashes" limit, and plans a calming that fixes it.
 // Works on a small grid of colours per frame, so the picture itself is never needed here.
 // clip = { cols, rows, winCols, winRows, times: [seconds], frames: [Uint8Array of cols * rows * 3 sRGB bytes] }
 
@@ -135,6 +135,26 @@ function lasting(kinds, times, W) {
     if (busy >= 4 - 1e-6) return true
   }
   return false
+}
+
+// Many players loop a clip, and flashes at its end and its start can then fall within the same second.
+// So a clip is also judged as if it went straight on into its own first second.
+export function looped(clip, seconds) {
+  const head = clip.times.filter(t => t < 1 - 1e-6).length
+  return { ...clip, times: [...clip.times, ...clip.times.slice(0, head).map(t => t + seconds)], frames: [...clip.frames, ...clip.frames.slice(0, head)] }
+}
+// Puts a looped report back on the clip's own frames: anything found past the join is shown at the last frame.
+export function unloop(report, clip, seconds) {
+  const F = clip.times.length, end = clip.times[F - 1], changes = report.changes.slice(0, F)
+  for (const v of report.changes.slice(F)) if (v > changes[F - 1]) changes[F - 1] = v
+  const hits = report.hits.map(h => h.f < F ? h : { ...h, f: F - 1, t: seconds, from: Math.min(h.from, end) })
+  return { ...report, changes, hits, join: !report.safe && report.hits.every(h => h.f >= F) }
+}
+// The opening second appears twice in a looped plan. Calm it as strongly as either place needs.
+export function unloopKeep(keep, F) {
+  const out = keep.slice(0, F)
+  keep.slice(F).forEach((mask, i) => { if (mask) out[i] = out[i] ? out[i].map((v, k) => Math.min(v, mask[k])) : mask })
+  return out
 }
 
 // Failing moments joined into spans, for the timeline and the still picture.

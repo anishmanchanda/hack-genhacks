@@ -159,7 +159,7 @@
    "name": "boss.webm",
    "wePass": true,
    "ourChanges": 1,
-   "guardChanges": 1,
+   "guardChanges": 0,
    "passesGuardsStricterRule": true
   },
   {
@@ -180,7 +180,7 @@
    "name": "footage-white.webm",
    "wePass": true,
    "ourChanges": 2,
-   "guardChanges": 2,
+   "guardChanges": 0,
    "passesGuardsStricterRule": true
   },
   {
@@ -191,23 +191,37 @@
    "passesGuardsStricterRule": true
   },
   {
-   "name": "red.webm",
+   "name": "loop.webm",
    "wePass": true,
    "ourChanges": 1,
-   "guardChanges": 2,
+   "guardChanges": 0,
    "passesGuardsStricterRule": true
   },
   {
-   "name": "storm.webm",
+   "name": "loopgif.webm",
    "wePass": true,
    "ourChanges": 1,
    "guardChanges": 1,
    "passesGuardsStricterRule": true
   },
   {
-   "name": "strobe60.webm",
+   "name": "red.webm",
    "wePass": true,
    "ourChanges": 0,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "storm.webm",
+   "wePass": true,
+   "ourChanges": 1,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "strobe60.webm",
+   "wePass": true,
+   "ourChanges": 1,
    "guardChanges": 0,
    "passesGuardsStricterRule": true
   }

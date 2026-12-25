@@ -37,16 +37,17 @@
 <footer>
 <section><h2>How it works</h2>
 <p>The page reads your clip one frame at a time, off screen. You only ever see still pictures of the original.</p>
-<p>It follows the flash limit in the web accessibility standard, WCAG 2.2 <a href="#s1">[1]</a>. A clip fails if a large enough area flashes more than three times in any one second. A flash is a jump in brightness of 10% or more and back again, or a jump to strong red and back. The page also warns about slower flashing that goes on for a long time, which stricter tests don't allow.</p>
+<p>It follows the flash limit in the web accessibility standard, WCAG 2.2 <a href="#s1">[1]</a>. A clip fails if a large enough area flashes more than three times in any one second. A flash is a jump in brightness of 10% or more and back again, or a jump to strong red and back. The page also warns about slower flashing that goes on for a long time, which stricter tests don't allow. Many players loop a clip, so the page checks the join between its end and its start too.</p>
 <p>To make a calmer copy, it mixes the flickering parts with their own recent average. It makes the mix stronger in coarse steps until the clip passes, so the result can be calmer than strictly needed. Then it records the copy, opens the finished file and checks it again.</p></section>
 <section><h2>How we tested it</h2>
 <ul><li>We built 35 clips, many of them just either side of a limit. The checker was right on all of them.</li>
 <li>Of 300 random clips, 239 failed. After repair, all 239 passed the same check.</li>
-<li>We asked a checker written by other people, flash-guard <a href="#s4">[4]</a>, for a second opinion. It found 255 of 257 repaired clips within three flashes a second, and all nine finished files we exported from this page too.</li>
-<li>We ran it on nine test videos from IRIS, the checker made by the games company EA <a href="#s2">[2]</a>. We agreed with its published answers on the three-flashes rule every time. Only two of the nine break that rule, and we have corrected our flash counting since that comparison.</li></ul></section>
+<li>We asked a checker written by other people, flash-guard <a href="#s4">[4]</a>, for a second opinion. It found 255 of 257 repaired clips within three flashes a second, and all 11 finished files we exported from this page too.</li>
+<li>We ran it on nine of the 12 IRIS test videos that have published answers. The other three show patterns, which this page doesn't check. IRIS is a checker made by the games company EA <a href="#s2">[2]</a>. We agreed with its published answers on the three-flashes rule every time. Only two of the nine break that rule, and we have corrected our flash counting since that comparison.</li></ul></section>
 <section><h2>What it can't promise</h2>
 <ul><li><strong>It isn't a medical device.</strong> A clip can pass and still trigger a seizure in someone.</li>
 <li><strong>It doesn't check patterns.</strong> Bold stripes and moving patterns can also trigger seizures <a href="#s3">[3]</a>.</li>
+<li><strong>It reads the first 30 seconds.</strong> For a longer clip, neither the rest nor the join of a loop is checked.</li>
 <li><strong>It assumes a normal screen at a normal distance.</strong> A clip that fills your view, as in VR, can be riskier.</li>
 <li><strong>Nobody with photosensitive epilepsy has tested it yet.</strong></li></ul></section>
 <section><h2>Sources</h2>

@@ -30,7 +30,7 @@ function fail(error,signal){
   state.status='error'
   $('error').textContent='⚠︎ '+message
 }
-async function analyze(src,signal,repair=true){
+async function analyze(src,signal,repair=true,partial=src.truncated){
   const shape=grid(src.width,src.height)
   const {cols,rows}=shape,ctx=surface(cols,rows)
   const frames=[],times=Array.from(src.times)
@@ -50,11 +50,11 @@ async function analyze(src,signal,repair=true){
   if(!times.length || frames.length!==times.length)throw Error(unreadable)
   const checking=repair?'Looking for flashes':label
   stage(checking,.8)
-  return inspect({...shape,times,frames},repair,signal,checking)
+  return inspect({...shape,times,frames},repair,signal,checking,partial?0:src.seconds)
 }
 // Resolves with the verdict as soon as the first check is done. For a failing clip the worker then keeps going,
 // and result.plan resolves with the repair, so nobody waits for a repair to learn that a clip is dangerous.
-function inspect(clip,repair,signal,label){
+function inspect(clip,repair,signal,label,seconds){
   const worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
   const verdict=Promise.withResolvers(),planned=Promise.withResolvers()
   planned.promise.catch(()=>{}) // reported only if the reader asks for a copy
@@ -81,7 +81,7 @@ function inspect(clip,repair,signal,label){
       end()
     }
   }
-  worker.postMessage({clip,repair},clip.frames.map(f=>f.buffer))
+  worker.postMessage({clip,repair,seconds},clip.frames.map(f=>f.buffer))
   return verdict.promise
 }
 const planning='Working out how much to calm'
@@ -183,7 +183,7 @@ async function open(input){
     $('verdict').className=safe?'':'warn'
     $('verdict').textContent=safe?(src.truncated?'✓ The first 30 seconds pass.':'✓ This clip passes.'):"⚠︎ Don't play this clip."
     $('summary').textContent=(peak(result)?'It flashes '+(most(result)===OVER+1?'':'up to ')+count(result)+(peak(result)===1?' time':' times')+' in one second':'We found no flashing large enough to count')+(spans.some(s=>s.red)?', including red flashes':'')+
-      (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+(result.long?' But it flashes slowly for a long time, which stricter tests do not allow. Be careful.':'')+' Passing is not a guarantee: patterns are not checked.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
+      (safe?'. The limit is 3.'+(src.truncated?' The rest of the clip was not checked.':'')+(result.long?' But it flashes slowly for a long time, which stricter tests do not allow. Be careful.':'')+' Passing is not a guarantee: patterns are not checked.':result.join?', where it loops back to the start. Played once, it stays within the limit. The limit is 3.':', first at '+seconds(spans[0].from)+' seconds. The limit is 3.')
     $('result').hidden=false
     $('make').hidden=safe
     chart(src,result)
@@ -222,7 +222,7 @@ $('make').onclick=async()=>{
     signal.addEventListener('abort',stop)
     try{
       const copy=await source(file,verification.signal,true)
-      const report=await analyze(copy,verification.signal,false)
+      const report=await analyze(copy,verification.signal,false,src.truncated)
       signal.throwIfAborted()
       state.copy=report
     }finally{stop();signal.removeEventListener('abort',stop)}

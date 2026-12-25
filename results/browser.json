@@ -7,10 +7,10 @@
    "passes": false,
    "changesBefore": 10,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 1.3,
-   "secondsToPlan": 3.3,
+   "secondsToVerdict": 0.4,
+   "secondsToPlan": 1.1,
    "copyPasses": true,
-   "changesAfterExport": 0,
+   "changesAfterExport": 2,
    "soundKept": null
   },
   {
@@ -24,8 +24,8 @@
    "passes": false,
    "changesBefore": 10,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 0.9,
-   "secondsToPlan": 5.8,
+   "secondsToVerdict": 0.4,
+   "secondsToPlan": 2.3,
    "copyPasses": true,
    "changesAfterExport": 1,
    "soundKept": null
@@ -36,8 +36,8 @@
    "passes": false,
    "changesBefore": 7,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 2.6,
-   "secondsToPlan": 7.6,
+   "secondsToVerdict": 1.4,
+   "secondsToPlan": 4.9,
    "copyPasses": true,
    "changesAfterExport": 1,
    "soundKept": true
@@ -54,8 +54,8 @@
    "passes": false,
    "changesBefore": 11,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 14.1,
-   "secondsToPlan": 20.2,
+   "secondsToVerdict": 3.8,
+   "secondsToPlan": 5.1,
    "copyPasses": true,
    "changesAfterExport": 3,
    "soundKept": null
@@ -66,8 +66,8 @@
    "passes": false,
    "changesBefore": 11,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 8.2,
-   "secondsToPlan": 17.9,
+   "secondsToVerdict": 2.6,
+   "secondsToPlan": 4.7,
    "copyPasses": true,
    "changesAfterExport": 2,
    "soundKept": null
@@ -79,9 +79,9 @@
    "changesBefore": 10,
    "verdictShownBeforePlan": true,
    "secondsToVerdict": 0.2,
-   "secondsToPlan": 1.8,
+   "secondsToPlan": 0.8,
    "copyPasses": true,
-   "changesAfterExport": 1,
+   "changesAfterExport": 2,
    "soundKept": null
   },
   {
@@ -91,15 +91,39 @@
    "changesBefore": 0
   },
   {
+   "case": "loop",
+   "opened": "loop.webm",
+   "passes": false,
+   "changesBefore": 8,
+   "verdictShownBeforePlan": true,
+   "secondsToVerdict": 1.1,
+   "secondsToPlan": 3.1,
+   "copyPasses": true,
+   "changesAfterExport": 2,
+   "soundKept": null
+  },
+  {
+   "case": "loopgif",
+   "opened": "loop.gif",
+   "passes": false,
+   "changesBefore": 8,
+   "verdictShownBeforePlan": true,
+   "secondsToVerdict": 0.1,
+   "secondsToPlan": 0.6,
+   "copyPasses": true,
+   "changesAfterExport": 2,
+   "soundKept": null
+  },
+  {
    "case": "red",
    "opened": "red.webm",
    "passes": false,
    "changesBefore": 10,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 3.2,
-   "secondsToPlan": 5.4,
+   "secondsToVerdict": 1.8,
+   "secondsToPlan": 2.8,
    "copyPasses": true,
-   "changesAfterExport": 1,
+   "changesAfterExport": 0,
    "soundKept": true
   },
   {
@@ -114,8 +138,8 @@
    "passes": false,
    "changesBefore": 10,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 1.7,
-   "secondsToPlan": 7.5,
+   "secondsToVerdict": 0.5,
+   "secondsToPlan": 2,
    "copyPasses": true,
    "changesAfterExport": 1,
    "soundKept": null
@@ -126,10 +150,10 @@
    "passes": false,
    "changesBefore": 20,
    "verdictShownBeforePlan": true,
-   "secondsToVerdict": 5,
-   "secondsToPlan": 12.4,
+   "secondsToVerdict": 2.2,
+   "secondsToPlan": 6,
    "copyPasses": true,
-   "changesAfterExport": 0,
+   "changesAfterExport": 1,
    "soundKept": true
   },
   {

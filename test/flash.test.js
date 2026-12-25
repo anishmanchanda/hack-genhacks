@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { check, plan, calmer, spans, grid } from '../src/flash.js'
+import { check, plan, calmer, spans, grid, looped, unloop, unloopKeep } from '../src/flash.js'
 import { guard } from '../bench/guard.mjs'
 import { cases, clip, grey } from './clips.js'
 
@@ -55,4 +55,21 @@ test('the repair also satisfies the older red rule', () => {
   assert.equal(p.before.safe, false)
   const after = c.frames.map((px, f) => calm(px, c.times[f], p.keep[f], new Uint8Array(px.length)))
   assert.ok(check({ ...c, frames: after }, undefined, true).safe); assert.ok(guard(c, c.frames).changes > 6); assert.ok(guard(c, after).changes <= 6)
+})
+
+test('flashes that only add up when a clip loops are found and repaired', () => {
+  // Two flashes at the start and two at the end of a 2.5 second clip: fine once, four within a second on a loop.
+  const c = clip(t => (t < .4 || t >= 2.1) && (t < .4 ? t : t - 2.1) * 5 % 1 < .5 ? [255, 255, 255] : [0, 0, 0], 2.5)
+  assert.ok(check(c).safe)
+  const whole = looped(c, 2.5), found = check(whole), own = unloop(found, c, 2.5)
+  assert.equal(found.safe, false); assert.ok(own.join); assert.equal(own.changes.length, c.times.length)
+  assert.ok(spans(own, c).every(s => s.from < 2.5 && s.to <= 2.5))
+  // Judge the repair the way it will be seen: calm the clip once, then loop the calmed frames.
+  const keep = unloopKeep(plan(whole).keep, c.times.length), calm = calmer(c.cols * c.rows)
+  const frames = c.frames.map((px, f) => calm(px, c.times[f], keep[f], new Uint8Array(px.length)))
+  assert.equal(keep.length, c.times.length); assert.ok(check(looped({ ...c, frames }, 2.5)).safe)
+})
+test('a clip that is safe on a loop stays safe, and a mid-clip failure is not blamed on the loop', () => {
+  const calm = clip(t => t < 1 ? [0, 0, 0] : [255, 255, 255], 2), strobe = clip(t => t > 1 && t < 2 && t * 8 % 1 < .5 ? [255, 255, 255] : [0, 0, 0], 4)
+  assert.ok(check(looped(calm, 2)).safe); assert.equal(unloop(check(looped(strobe, 4)), strobe, 4).join, false)
 })

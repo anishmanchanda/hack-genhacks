@@ -1,0 +1,49 @@
+{
+ "steps": [
+  {
+   "say": "A friend sends you a clip. If flashing lights can give you a seizure, how do you check it's safe without looking at it?",
+   "do": "goto",
+   "text": "/"
+  },
+  {
+   "say": "Safe to Play opens the clip but never plays it. It reads the frames off screen, and nothing is uploaded.",
+   "do": "click",
+   "selector": "#samples button:nth-child(2)"
+  },
+  {
+   "say": "This clip fails. You only see a still picture of it, and the outline shows where it flashes.",
+   "do": "wait",
+   "selector": "#spans button"
+  },
+  {
+   "say": "The limit is three flashes in one second. The striped bars show when the clip goes over it.",
+   "do": "click",
+   "selector": "#spans button"
+  },
+  {
+   "say": "The page can make a calmer copy. It softens the parts that flicker, in coarse steps, until the clip passes.",
+   "do": "click",
+   "selector": "#make"
+  },
+  {
+   "say": "Then it opens the finished file and checks it again. You only get the copy if it passes.",
+   "do": "wait",
+   "selector": "#playback video"
+  },
+  {
+   "say": "This one passed, so now it can be played.",
+   "do": "click",
+   "selector": "#playback video"
+  },
+  {
+   "say": "It also checks where a clip loops. A separate checker, written by other people, found all eleven copies we exported within the limit.",
+   "do": "click",
+   "selector": "text=How we tested it"
+  },
+  {
+   "say": "It isn't a medical device, and it doesn't check striped patterns. But the first person to see a dangerous clip doesn't have to be the person it could hurt.",
+   "do": "click",
+   "selector": "text=What it can't promise"
+  }
+ ]
+}
