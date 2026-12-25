@@ -5,326 +5,862 @@
  "repaired": 18,
  "random": {
   "clips": 300,
-  "failing": 241,
-  "repaired": 241,
+  "failing": 239,
+  "repaired": 239,
   "notRepaired": [],
   "mostRounds": 6
+ },
+ "secondOpinion": {
+  "by": "flash-guard 0.2.0",
+  "boundary": {
+   "clips": 35,
+   "bothFail": 16,
+   "bothPass": 16,
+   "onlyWeFail": [
+    "4 flashes, then steady",
+    "strong red share just over 80%"
+   ],
+   "onlyGuardFails": [
+    "red moving just under 0.2 in colour"
+   ]
+  },
+  "random": {
+   "clips": 300,
+   "bothFail": 232,
+   "bothPass": 57,
+   "onlyWeFail": [
+    "random 24",
+    "random 96",
+    "random 141",
+    "random 163",
+    "random 259",
+    "random 281",
+    "random 300"
+   ],
+   "onlyGuardFails": [
+    "random 27",
+    "random 57",
+    "random 199",
+    "random 207"
+   ]
+  },
+  "repairs": {
+   "clips": 257,
+   "overBeforeByGuard": 248,
+   "withinThreeFlashesByGuard": 255,
+   "withinWhenPictureFillsItsScreen": 248,
+   "passItsStricterRule": 223,
+   "stillOver": [
+    "random 40",
+    "random 71"
+   ]
+  }
  },
  "rows": [
   {
    "name": "still picture",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "slow fade up and down",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 2,
+   "changesAfter": 2,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "one cut from black to white",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 1,
+   "changesAfter": 1,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "full screen strobe, 10 a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 3.3
+   "changesBefore": 20,
+   "changesAfter": 1,
+   "unchangedPercent": 3.3,
+   "guardBefore": {
+    "changes": 20,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "full screen strobe, 15 a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 1.7
+   "changesBefore": 30,
+   "changesAfter": 1,
+   "unchangedPercent": 1.7,
+   "guardBefore": {
+    "changes": 30,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "full screen strobe, 5 a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 5
+   "changesBefore": 10,
+   "changesAfter": 4,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "full screen strobe, just over 3 a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 5,
-   "unchangedPercent": 4.2
+   "changesBefore": 7,
+   "changesAfter": 2,
+   "unchangedPercent": 4.2,
+   "guardBefore": {
+    "changes": 7,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "2 flashes a second",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 4,
+   "changesAfter": 4,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "3 flashes, then steady",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 5,
+   "changesAfter": 5,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "4 flashes, then steady",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 3,
-   "unchangedPercent": 38.3
+   "changesBefore": 7,
+   "changesAfter": 5,
+   "unchangedPercent": 38.3,
+   "guardBefore": {
+    "changes": 6,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "brightness step just under 10%",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "brightness step just over 10%",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 12,
+   "changesAfter": 0,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 12,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "darker state just under 80%",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 12,
+   "changesAfter": 0,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 12,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "darker state just over 80%",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "area just under a quarter of the field",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "area just over a quarter of the field",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 95.5
+   "changesBefore": 10,
+   "changesAfter": 4,
+   "unchangedPercent": 95.5,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "large area in one corner",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 91.4
+   "changesBefore": 10,
+   "changesAfter": 4,
+   "unchangedPercent": 91.4,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "two small lights far apart",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "two lights close together, adding up",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 95.7
+   "changesBefore": 10,
+   "changesAfter": 4,
+   "unchangedPercent": 95.7,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "red against grey of the same brightness",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 10,
+   "changesAfter": 3,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "red against teal",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 10,
+   "changesAfter": 3,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "strong red share just over 80%",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 10,
+   "changesAfter": 0,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "strong red share just under 80%",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "red moving just over 0.2 in colour",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 1,
-   "unchangedPercent": 5
+   "changesBefore": 10,
+   "changesAfter": 5,
+   "unchangedPercent": 5,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 2,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "red moving just under 0.2 in colour",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "smooth flicker over a varied picture",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 2,
-   "unchangedPercent": 18.1
+   "changesBefore": 13,
+   "changesAfter": 0,
+   "unchangedPercent": 18.1,
+   "guardBefore": {
+    "changes": 12,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "gentle smooth flicker over a varied picture",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "red against grey, 2 a second",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 4,
+   "changesAfter": 4,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "green against grey of the same brightness",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "small red light",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 10,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "two flashes in each of two far seconds",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 4,
+   "changesAfter": 4,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "guardAfterFilled": {
+    "changes": 4,
+    "strictPass": false
+   },
+   "right": true
   },
   {
    "name": "strobe hidden in the last second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 80.7
+   "changesBefore": 16,
+   "changesAfter": 1,
+   "unchangedPercent": 80.7,
+   "guardBefore": {
+    "changes": 15,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "strobe at 60 frames a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 2.5
+   "changesBefore": 24,
+   "changesAfter": 1,
+   "unchangedPercent": 2.5,
+   "guardBefore": {
+    "changes": 24,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "strobe at 12 frames a second",
    "shouldPass": false,
    "passes": false,
-   "right": true,
    "afterRepair": true,
    "rounds": 4,
-   "unchangedPercent": 4.2
+   "changesBefore": 12,
+   "changesAfter": 1,
+   "unchangedPercent": 4.2,
+   "guardBefore": {
+    "changes": 12,
+    "strictPass": false
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   },
   {
    "name": "slowly moving bright bar",
    "shouldPass": true,
    "passes": true,
-   "right": true,
    "afterRepair": true,
    "rounds": 0,
-   "unchangedPercent": 100
+   "changesBefore": 0,
+   "changesAfter": 0,
+   "unchangedPercent": 100,
+   "guardBefore": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfter": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "guardAfterFilled": {
+    "changes": 0,
+    "strictPass": true
+   },
+   "right": true
   }
  ]
 }

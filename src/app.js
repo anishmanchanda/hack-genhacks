@@ -183,7 +183,7 @@ $('make').onclick=async()=>{
     if(mask)for(const k of mask)if(k===1)count++
     untouched+=((src.times[i+1]??src.seconds)-src.times[i])*(mask?count/mask.length:1)
   })
-  $('untouched').textContent=Math.floor(100*untouched/src.seconds)+'% of the clip was left as it was.'
+  $('untouched').textContent=Math.floor(100*untouched/src.seconds)+'% of the clip needed no calming. The whole copy is recorded again, at a lower quality.'
   try{
     const file=await render(src,keep,signal,p=>stage('Calming the flashes',p))
     signal.throwIfAborted()

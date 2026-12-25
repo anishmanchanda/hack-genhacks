@@ -1,80 +1,186 @@
 {
- "note": "Recorded by hand from the page in the Claude app's built-in Chromium browser, 25 December 2026. 'Changes' are brightness or red changes in the busiest second; more than 6 fails.",
- "exports": [
+ "note": "Recorded by test/browser.py, which drives the real page in a headless Chromium (Qt WebEngine). 'Changes' are brightness or red changes in the busiest second; more than 6 fails.",
+ "runs": [
   {
-   "clip": "burst25.mp4, 25 frames a second, with sound",
-   "changesBefore": 16,
-   "changesAfterExport": 1,
-   "passes": true,
-   "soundKept": true
-  },
-  {
-   "clip": "strobe60.mp4, 60 frames a second, with sound",
-   "changesBefore": 60,
-   "changesAfterExport": 1,
-   "passes": true,
-   "soundKept": true
-  },
-  {
-   "clip": "Storm at sea (sample)",
+   "case": "alarm",
+   "opened": "Alarm corridor",
+   "passes": false,
    "changesBefore": 10,
-   "changesAfterExport": 5,
-   "passes": true
+   "copyPasses": true,
+   "changesAfterExport": 0,
+   "soundKept": null
   },
   {
-   "clip": "Boss fight (sample)",
-   "changesBefore": 10,
-   "changesAfterExport": 1,
-   "passes": true
+   "case": "bad",
+   "opened": "bad.mp4",
+   "refused": true
   },
   {
-   "clip": "Alarm corridor (sample)",
+   "case": "boss",
+   "opened": "Boss fight",
+   "passes": false,
    "changesBefore": 10,
+   "copyPasses": true,
    "changesAfterExport": 2,
-   "passes": true
+   "soundKept": null
   },
   {
-   "clip": "strobe.gif, 10 frames a second",
-   "changesBefore": 10,
+   "case": "extension",
+   "heldBefore": 4,
+   "shownAfterPassing": 1,
+   "stillHeld": 3
+  },
+  {
+   "case": "footage-red",
+   "opened": "footage-red.webm",
+   "passes": false,
+   "changesBefore": 11,
+   "copyPasses": true,
+   "changesAfterExport": 6,
+   "soundKept": null
+  },
+  {
+   "case": "footage-white",
+   "opened": "footage-white.webm",
+   "passes": false,
+   "changesBefore": 11,
+   "copyPasses": true,
    "changesAfterExport": 1,
-   "passes": true
+   "soundKept": null
+  },
+  {
+   "case": "gif",
+   "opened": "strobe.gif",
+   "passes": false,
+   "changesBefore": 10,
+   "copyPasses": true,
+   "changesAfterExport": 0,
+   "soundKept": null
+  },
+  {
+   "case": "lamp",
+   "opened": "Corner lamp",
+   "passes": true,
+   "changesBefore": 0
+  },
+  {
+   "case": "red",
+   "opened": "red.webm",
+   "passes": false,
+   "changesBefore": 10,
+   "copyPasses": true,
+   "changesAfterExport": 0,
+   "soundKept": true
+  },
+  {
+   "case": "slow",
+   "opened": "slow.webm",
+   "passes": true,
+   "changesBefore": 4
+  },
+  {
+   "case": "storm",
+   "opened": "Storm at sea",
+   "passes": false,
+   "changesBefore": 10,
+   "copyPasses": true,
+   "changesAfterExport": 1,
+   "soundKept": null
+  },
+  {
+   "case": "strobe60",
+   "opened": "strobe60.webm",
+   "passes": false,
+   "changesBefore": 20,
+   "copyPasses": true,
+   "changesAfterExport": 0,
+   "soundKept": true
+  },
+  {
+   "case": "sunset",
+   "opened": "Sunset drive",
+   "passes": true,
+   "changesBefore": 0
   }
  ],
- "checkedOnly": [
-  {
-   "clip": "strobe60.webm",
-   "passes": false
-  },
-  {
-   "clip": "calm-portrait.mp4",
-   "passes": true
-  },
-  {
-   "clip": "long.mp4, 33 seconds",
-   "passes": true,
-   "checkedSeconds": 30
-  },
-  {
-   "clip": "Corner lamp (sample)",
-   "passes": true
-  },
-  {
-   "clip": "Sunset drive (sample)",
-   "passes": true
-  },
-  {
-   "clip": "IRIS 2Hz_6s, converted to a fresh H.264 file",
-   "passes": true,
-   "longFlashingWarning": true
-  },
-  {
-   "clip": "IRIS 2Hz_6s, original file",
-   "result": "could not be read: the Mac's video decoder reports an error partway through, and the page says so"
-  }
- ],
- "badInput": [
-  "text renamed to .mp4",
-  "empty file",
-  "text file"
- ]
+ "byHand": {
+  "note": "Recorded by hand from the page in the Claude app's built-in Chromium browser, 25 December 2026. 'Changes' are brightness or red changes in the busiest second; more than 6 fails. Taken before the flash count was corrected, so some counts may read too high.",
+  "exports": [
+   {
+    "clip": "burst25.mp4, 25 frames a second, with sound",
+    "changesBefore": 16,
+    "changesAfterExport": 1,
+    "passes": true,
+    "soundKept": true
+   },
+   {
+    "clip": "strobe60.mp4, 60 frames a second, with sound",
+    "changesBefore": 60,
+    "changesAfterExport": 1,
+    "passes": true,
+    "soundKept": true
+   },
+   {
+    "clip": "Storm at sea (sample)",
+    "changesBefore": 10,
+    "changesAfterExport": 5,
+    "passes": true
+   },
+   {
+    "clip": "Boss fight (sample)",
+    "changesBefore": 10,
+    "changesAfterExport": 1,
+    "passes": true
+   },
+   {
+    "clip": "Alarm corridor (sample)",
+    "changesBefore": 10,
+    "changesAfterExport": 2,
+    "passes": true
+   },
+   {
+    "clip": "strobe.gif, 10 frames a second",
+    "changesBefore": 10,
+    "changesAfterExport": 1,
+    "passes": true
+   }
+  ],
+  "checkedOnly": [
+   {
+    "clip": "strobe60.webm",
+    "passes": false
+   },
+   {
+    "clip": "calm-portrait.mp4",
+    "passes": true
+   },
+   {
+    "clip": "long.mp4, 33 seconds",
+    "passes": true,
+    "checkedSeconds": 30
+   },
+   {
+    "clip": "Corner lamp (sample)",
+    "passes": true
+   },
+   {
+    "clip": "Sunset drive (sample)",
+    "passes": true
+   },
+   {
+    "clip": "IRIS 2Hz_6s, converted to a fresh H.264 file",
+    "passes": true,
+    "longFlashingWarning": true
+   },
+   {
+    "clip": "IRIS 2Hz_6s, original file",
+    "result": "could not be read: the Mac's video decoder reports an error partway through, and the page says so"
+   }
+  ],
+  "badInput": [
+   "text renamed to .mp4",
+   "empty file",
+   "text file"
+  ]
+ }
 }

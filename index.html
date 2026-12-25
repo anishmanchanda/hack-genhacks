@@ -40,8 +40,9 @@
 <p>To make a calmer copy, it mixes the flickering parts with their own recent average, only as strongly as needed. Then it records the copy, opens the finished file and checks it again.</p></section>
 <section><h2>How we tested it</h2>
 <ul><li>We built 35 clips, many of them just either side of a limit. The checker was right on all of them.</li>
-<li>Of 300 random clips, 241 failed. After repair, all 241 passed the same check.</li>
-<li>We ran it on nine test videos from IRIS, the checker made by the games company EA <a href="#s2">[2]</a>. We agreed with its published answers on the three-flashes rule every time. Only two of the nine break that rule.</li></ul></section>
+<li>Of 300 random clips, 239 failed. After repair, all 239 passed the same check.</li>
+<li>We asked a checker written by other people, flash-guard <a href="#s4">[4]</a>, for a second opinion. It found 255 of 257 repaired clips within three flashes a second, and all eight finished files we exported from this page too.</li>
+<li>We ran it on nine test videos from IRIS, the checker made by the games company EA <a href="#s2">[2]</a>. We agreed with its published answers on the three-flashes rule every time. Only two of the nine break that rule, and we have corrected our flash counting since that comparison.</li></ul></section>
 <section><h2>What it can't promise</h2>
 <ul><li><strong>It isn't a medical device.</strong> A clip can pass and still trigger a seizure in someone.</li>
 <li><strong>It doesn't check patterns.</strong> Bold stripes and moving patterns can also trigger seizures <a href="#s3">[3]</a>.</li>
@@ -50,7 +51,8 @@
 <section><h2>Sources</h2>
 <ol><li id="s1">W3C. Web Content Accessibility Guidelines 2.2, <a href="https://www.w3.org/TR/WCAG22/#dfn-general-flash-and-red-flash-thresholds">general flash and red flash thresholds</a>.</li>
 <li id="s2">Electronic Arts. <a href="https://github.com/electronicarts/IRIS">IRIS photosensitivity analysis library</a>.</li>
-<li id="s3">Epilepsy Society. <a href="https://epilepsysociety.org.uk/about-epilepsy/epileptic-seizures/seizure-triggers/photosensitive-epilepsy">Photosensitive epilepsy</a>. About 1 in 100 people have epilepsy, and around 3% of them are photosensitive.</li></ol></section>
+<li id="s3">Epilepsy Society. <a href="https://epilepsysociety.org.uk/about-epilepsy/epileptic-seizures/seizure-triggers/photosensitive-epilepsy">Photosensitive epilepsy</a>. About 1 in 100 people have epilepsy, and around 3% of them are photosensitive.</li>
+<li id="s4"><a href="https://www.npmjs.com/package/flash-guard">flash-guard</a> 0.2.0, an open-source WCAG flash checker.</li></ol></section>
 </footer>
 </main>
 <script type="module" src="src/app.js"></script>

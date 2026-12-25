@@ -1,0 +1,208 @@
+{
+ "note": "Changes are in the busiest second; more than 6 (three flashes) is over the WCAG limit. The flashes were added by us to real footage. Exports are files recorded by the real page, decoded with FFmpeg.",
+ "guard": "flash-guard 0.2.0",
+ "footage": [
+  {
+   "name": "bigbuckbunny-dim.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 1,
+   "guardChanges": 0,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 1,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "bigbuckbunny-plain.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 1,
+   "guardChanges": 0,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 1,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "bigbuckbunny-red.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 6,
+    "guardChanges": 2
+   }
+  },
+  {
+   "name": "bigbuckbunny-white.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 1,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "bikes-dim.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 6,
+   "guardChanges": 1,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 6,
+    "guardChanges": 1
+   }
+  },
+  {
+   "name": "bikes-plain.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 6,
+   "guardChanges": 1,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 6,
+    "guardChanges": 1
+   }
+  },
+  {
+   "name": "bikes-red.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 5,
+    "guardChanges": 2
+   }
+  },
+  {
+   "name": "bikes-white.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 2,
+    "guardChanges": 1
+   }
+  },
+  {
+   "name": "carphone_pristine-dim.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 0,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "carphone_pristine-plain.webm",
+   "flashesAdded": false,
+   "weFail": false,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 0,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "carphone_pristine-red.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 1,
+    "guardChanges": 0
+   }
+  },
+  {
+   "name": "carphone_pristine-white.webm",
+   "flashesAdded": true,
+   "weFail": true,
+   "ourChanges": 11,
+   "guardChanges": 11,
+   "afterRepair": {
+    "wePass": true,
+    "ourChanges": 1,
+    "guardChanges": 0
+   }
+  }
+ ],
+ "exports": [
+  {
+   "name": "alarm.webm",
+   "wePass": true,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "boss.webm",
+   "wePass": true,
+   "ourChanges": 1,
+   "guardChanges": 1,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "footage-red.webm",
+   "wePass": true,
+   "ourChanges": 4,
+   "guardChanges": 4,
+   "passesGuardsStricterRule": false
+  },
+  {
+   "name": "footage-white.webm",
+   "wePass": true,
+   "ourChanges": 1,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "gif.webm",
+   "wePass": true,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "red.webm",
+   "wePass": true,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "storm.webm",
+   "wePass": true,
+   "ourChanges": 1,
+   "guardChanges": 1,
+   "passesGuardsStricterRule": true
+  },
+  {
+   "name": "strobe60.webm",
+   "wePass": true,
+   "ourChanges": 0,
+   "guardChanges": 0,
+   "passesGuardsStricterRule": true
+  }
+ ]
+}

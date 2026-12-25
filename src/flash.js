@@ -55,36 +55,62 @@ function redDetector(n) {
   }
 }
 
+// The older red rule, from WCAG 2.0 and still used by other tools: (R - G - B) x 320 moves by more than 20, to or from a strong red.
+// It never decides whether a clip passes. The repair aims for it as well, so that a calmer copy satisfies both.
+function olderRedDetector(n) {
+  const lo = new Float32Array(n).fill(999), hi = new Float32Array(n).fill(-999), loRed = new Uint8Array(n), hiRed = new Uint8Array(n), dir = new Int8Array(n)
+  return (i, r, g, b) => { // sRGB bytes
+    const x = Math.max(0, r - g - b) * 320 / 255, red = r > 0 && r >= 4 * (g + b) ? 1 : 0
+    if (x < lo[i]) { lo[i] = x; loRed[i] = red }
+    if (x > hi[i]) { hi[i] = x; hiRed[i] = red }
+    if (dir[i] <= 0 && x - lo[i] > 20 && (red || loRed[i])) { dir[i] = 1; hi[i] = x; hiRed[i] = red; return 1 }
+    if (dir[i] >= 0 && hi[i] - x > 20 && (red || hiRed[i])) { dir[i] = -1; lo[i] = x; loRed[i] = red; return -1 }
+    return 0
+  }
+}
+
 // Reads a clip frame by frame. `frameAt` lets a repair be tried without storing its pictures.
-export function check(clip, frameAt = i => clip.frames[i]) {
+// `cautious` adds the older red rule; only the repair uses it.
+export function check(clip, frameAt = i => clip.frames[i], cautious = false) {
   const { cols, rows, times } = clip, n = cols * rows
   const ww = Math.min(cols, Math.max(1, Math.round(clip.winCols))), wh = Math.min(rows, Math.max(1, Math.round(clip.winRows)))
   const need = AREA * clip.winCols * clip.winRows - 1e-6
   const steps = (size, win) => { const out = []; for (let i = 0; i < size - win; i += 2) out.push(i); return [...out, size - win] }
   const xs = steps(cols, ww), ys = steps(rows, wh), W = xs.length * ys.length
-  const kinds = [['light', detector(n)], ['red', redDetector(n)]].map(([kind, detect]) => ({
-    kind, detect, up: new Float64Array(n).fill(-9), down: new Float64Array(n).fill(-9), dir: new Int8Array(W), log: Array.from({ length: W }, () => []), counts: new Uint8Array(W * times.length)
+  const kinds = [['light', detector(n)], ['red', redDetector(n)], ...cautious ? [['olderRed', olderRedDetector(n)]] : []].map(([kind, detect]) => ({
+    kind, detect, up: new Float64Array(n).fill(-9), down: new Float64Array(n).fill(-9), dir: new Int8Array(W), consumed: new Float64Array(W).fill(-9), log: Array.from({ length: W }, () => []), counts: new Uint8Array(W * times.length)
   }))
-  const sum = new Int32Array((cols + 1) * (rows + 1)), hits = [], worst = new Uint8Array(times.length)
+  const tables = [], hits = [], worst = new Uint8Array(times.length)
   for (let f = 0; f < times.length; f++) {
     const t = times[f], px = frameAt(f)
     for (const k of kinds) {
-      const light = k.kind === 'light'
+      const light = k.kind === 'light', older = k.kind === 'olderRed'
       for (let i = 0, j = 0; i < n; i++, j += 3) {
         const r = LINEAR[px[j]], g = LINEAR[px[j + 1]], b = LINEAR[px[j + 2]]
-        const c = light ? k.detect(i, .2126 * r + .7152 * g + .0722 * b) : k.detect(i, r, g, b)
+        const c = older ? k.detect(i, px[j], px[j + 1], px[j + 2]) : light ? k.detect(i, .2126 * r + .7152 * g + .0722 * b) : k.detect(i, r, g, b)
         if (c > 0) { k.up[i] = t; k.down[i] = -9 } else if (c < 0) { k.down[i] = t; k.up[i] = -9 }
       }
       for (const way of [1, -1]) {
         const last = way > 0 ? k.up : k.down
-        for (let y = 0, i = 0; y < rows; y++) for (let x = 0, line = 0; x < cols; x++, i++) {
-          if (t - last[i] < TOGETHER) line++
-          sum[(y + 1) * (cols + 1) + x + 1] = sum[y * (cols + 1) + x + 1] + line
+        // Different parts of a gradient reach the threshold on different frames.
+        // Once a field counts a change, neither direction may reuse evidence up
+        // through that instant. Lazily share integral images by cutoff per frame.
+        const recent = new Map()
+        function table(cutoff) {
+          if (recent.has(cutoff)) return recent.get(cutoff)
+          const sum = tables[recent.size] ??= new Int32Array((cols + 1) * (rows + 1))
+          recent.set(cutoff, sum)
+          for (let y = 0, i = 0; y < rows; y++) for (let x = 0, line = 0; x < cols; x++, i++) {
+            if (last[i] > cutoff) line++
+            sum[(y + 1) * (cols + 1) + x + 1] = sum[y * (cols + 1) + x + 1] + line
+          }
+          return sum
         }
         for (let a = 0, w = 0; a < ys.length; a++) for (let b = 0; b < xs.length; b++, w++) {
-          if (k.dir[w] === way) continue
+          if (k.dir[w] === way || k.consumed[w] === t) continue
+          const sum = table(Math.max(k.consumed[w], t - TOGETHER))
           const x = xs[b], y = ys[a], q = (cx, cy) => sum[cy * (cols + 1) + cx]
-          if (q(x + ww, y + wh) - q(x, y + wh) - q(x + ww, y) + q(x, y) >= need) { k.dir[w] = way; k.log[w].push(t) }
+          if (q(x + ww, y + wh) - q(x, y + wh) - q(x + ww, y) + q(x, y) >= need) { k.dir[w] = way; k.consumed[w] = t; k.log[w].push(t) }
         }
       }
       for (let w = 0; w < W; w++) {
@@ -96,7 +122,7 @@ export function check(clip, frameAt = i => clip.frames[i]) {
       }
     }
   }
-  return { safe: !hits.length, long: lasting(kinds, times, W), hits, changes: worst, counts: { light: kinds[0].counts, red: kinds[1].counts }, ww, wh }
+  return { safe: !hits.length, long: lasting(kinds, times, W), hits, changes: worst, counts: Object.fromEntries(kinds.map(k => [k.kind, k.counts])), ww, wh }
 }
 
 // Slower flashing that goes on: more than 4 of any 5 seconds with at least two flashes a second in one place.
@@ -156,7 +182,7 @@ export function calmer(pixels) {
 export function plan(clip, onRound = () => {}) {
   const { cols, rows, times } = clip, n = cols * rows, F = times.length
   const keep = times.map(() => null), first = check(clip) // null: this frame is untouched
-  let report = first, rounds = 0
+  let report = first.safe ? first : check(clip, undefined, true), rounds = 0
   while (!report.safe && rounds < 16) {
     const touched = new Map(), done = new Map() // frame -> cells to calm this round; window -> last frame handled
     for (const h of report.hits) {
@@ -177,7 +203,7 @@ export function plan(clip, onRound = () => {}) {
     }
     rounds++; onRound(rounds)
     const calm = calmer(n), out = new Uint8Array(n * 3)
-    report = check(clip, f => calm(clip.frames[f], times[f], keep[f], out))
+    report = check(clip, f => calm(clip.frames[f], times[f], keep[f], out), true)
   }
   return { before: first, after: report, keep, rounds }
 }

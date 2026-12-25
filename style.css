@@ -5,7 +5,7 @@ body,figure,h1,h2,h3,p{margin:0}
 main{width:min(880px,90%);margin:clamp(32px,6vh,76px) auto 80px}
 header,.examples{text-align:center}
 svg{color:var(--blue);vertical-align:-2px}
-h1,h2,#drop strong{font:normal 2rem/1.14 Georgia,serif;letter-spacing:-.03em}
+h1,h2,#drop strong{font:normal 2rem/1.14 Georgia,"Apple Symbols","Zapf Dingbats","Segoe UI Symbol",serif;letter-spacing:-.03em}
 h1{font-size:clamp(48px,8vw,82px);letter-spacing:-.055em;margin:6px 0 12px}
 header p{font-size:clamp(18px,2.3vw,22px)}
 small,figcaption,footer p,.axis{color:#535852}

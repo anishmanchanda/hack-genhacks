@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Safe to Play",
+  "version": "0.1.0",
+  "description": "Holds videos and GIFs until you have checked them for dangerous flashing. Everything stays on your device.",
+  "minimum_chrome_version": "116",
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["guard.js"], "run_at": "document_start", "all_frames": true }]
+}

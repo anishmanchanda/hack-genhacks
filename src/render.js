@@ -23,6 +23,12 @@ function scale(mask,cols,rows,out,w,h){
     }
   }
 }
+// toBlob waits for idle time, about two seconds a frame in a tab that is not in front. This does not wait.
+function jpeg(canvas){
+  const data=atob(canvas.toDataURL('image/jpeg',.92).split(',')[1]||'')
+  if(!data) throw Error('This clip is too large to process.')
+  return new Blob([Uint8Array.from(data,c=>c.charCodeAt(0))],{type:'image/jpeg'})
+}
 export async function render(src,keep,signal,progress){
   if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream)throw Error(unsupported)
   const size=Math.min(1,854/Math.max(src.width,src.height))
@@ -46,9 +52,7 @@ export async function render(src,keep,signal,progress){
       data[k+3]=255
     }
     ctx.putImageData(image,0,0)
-    const blob=await new Promise(resolve=>ctx.canvas.toBlob(resolve,'image/jpeg',.92))
-    if(!blob) throw Error('This clip is too large to process.')
-    frames.push(blob)
+    frames.push(jpeg(ctx.canvas))
     progress(++i/src.times.length*.5)
   }
   signal.throwIfAborted()
