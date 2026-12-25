@@ -23,7 +23,7 @@ Safe to Play opens a video or GIF and never plays it. It tells you whether the c
 An early browser extension holds videos and GIFs on web pages until you have checked them. It passes our automated tests, which use a stand-in for Chrome's extension API, but we have not yet used it in Chrome.
 
 ## How we built it
-The page is plain JavaScript with no packages. It steps through the clip off screen and shrinks each frame to a small grid of colours. A web worker counts changes in brightness and strong red as it slides the field of view described in WCAG across the picture. To repair a clip, it mixes flickering areas with their own recent average, only as strongly as needed. The browser then records the result with its sound.
+The page is plain JavaScript with no packages. It steps through the clip off screen and shrinks each frame to a small grid of colours. A web worker counts changes in brightness and strong red as it slides the field of view described in WCAG across the picture. To repair a clip, it mixes flickering areas with their own recent average. It makes the mix stronger in coarse steps until the clip passes, so a repair can be calmer than strictly needed. The browser then records the result with its sound.
 
 **AI tools used:** Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. The product itself uses no AI. **Libraries:** none in the page or extension. The tests use flash-guard, PyQt6 with Qt WebEngine, and FFmpeg.
 
