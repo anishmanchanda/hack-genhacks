@@ -10,7 +10,7 @@ Check a video or GIF for dangerous flashing without watching it.
 Healthcare & Environmental
 
 ## Links
-- Video (3 minutes or less, on YouTube or Vimeo with embedding on): [[VIDEO]]
+- Video (3 minutes or less, on YouTube or Vimeo with embedding on): https://youtu.be/-gnFX35G3m0
 - Code: https://github.com/anishmanchanda/hack-genhacks
 - Demo: https://anishmanchanda.github.io/hack-genhacks/
 

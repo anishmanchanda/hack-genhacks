@@ -8,7 +8,7 @@ Safe to Play opens the clip, never plays it, and tells you whether it breaks the
 
 ![A failing clip shown as a still picture, with the flashing area outlined](docs/result.jpg)
 
-Demo: https://anishmanchanda.github.io/hack-genhacks/ · Video: [[VIDEO]] · [Slides](media/deck.pdf) · Entry for GenHacks 2026, Healthcare & Environmental track
+Demo: https://anishmanchanda.github.io/hack-genhacks/ · Video: https://youtu.be/-gnFX35G3m0 · [Slides](media/deck.pdf) · Entry for GenHacks 2026, Healthcare & Environmental track
 
 ## Run it
 
